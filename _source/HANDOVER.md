@@ -1,5 +1,14 @@
 # موقع مُحكَم — تسليم (2026-12-05)
 
+## ربط mohkamerp.com (6/12/26) — يحل محل ما يخالفه أدناه
+- المستودع الجديد للموقع: `hassanmelhadry-collab/mohkamerp-site` (عام)؛ الموقع في جذره والمصدر في `_source/`. `BASE=https://mohkamerp.com/`.
+- البناء والنشر من `_source/`: `python3 src/build.py v5 out && python3 tools/check.py "$PWD/out" /tmp/shots && cp -r out/* .. && git add .. && git commit && git push origin main` (لا يُحذف `../CNAME`).
+- Pages: من `main` / الجذر، الدومين `mohkamerp.com`، والدومين موثّق في إعدادات الحساب. لا دومين على مستودع الحساب، ولم يُمس ACC ولا HR.
+- DNS في Namecheap: 4 سجلات A و4 AAAA وCNAME لـwww وTXT للتوثيق. حُذف سجلا صفحة الانتظار (انظر `claude/dns-before-mohkamerp-2026-12-06.md` للتراجع). SPF البريد لم يُمس.
+- الفحص (6/12): `http://mohkamerp.com` يعمل (الرئيسية، hr، terms وprivacy وsitemap وrobots = 200، و_source = 404)؛ روابط ACC وHR على github.io تفتح، وassetlinks = 200. الفحص المحلي 38 صفحة بلا مشاكل.
+- **لم يكتمل:** شهادة HTTPS (فحص DNS في Pages جارٍ) ثم Enforce HTTPS؛ `www` لم يفتح بعد؛ ثم الخطوة 8: تحويل صفحات `/mohkam/` القديمة (meta refresh + canonical) وتحويل Netlify إلى mohkamerp.com. حتى ذلك يبقى الموقع القديم عاملًا بنسخته.
+
+
 ## الروابط
 - العام: https://hassanmelhadry-collab.github.io/mohkam/
 - النسخة الخاصة (Artifact): https://claude.ai/artifact/Do7RSGuYS1oayX289CBHai
