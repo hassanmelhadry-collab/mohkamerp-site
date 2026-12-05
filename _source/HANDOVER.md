@@ -6,22 +6,23 @@
 - Pages: من `main` / الجذر، الدومين `mohkamerp.com`، والدومين موثّق في إعدادات الحساب. لا دومين على مستودع الحساب، ولم يُمس ACC ولا HR.
 - DNS في Namecheap: 4 سجلات A و4 AAAA وCNAME لـwww وTXT للتوثيق. حُذف سجلا صفحة الانتظار (انظر `claude/dns-before-mohkamerp-2026-12-06.md` للتراجع). SPF البريد لم يُمس.
 - الفحص (6/12): `http://mohkamerp.com` يعمل (الرئيسية، hr، terms وprivacy وsitemap وrobots = 200، و_source = 404)؛ روابط ACC وHR على github.io تفتح، وassetlinks = 200. الفحص المحلي 38 صفحة بلا مشاكل.
-- **لم يكتمل:** شهادة HTTPS (فحص DNS في Pages جارٍ) ثم Enforce HTTPS؛ `www` لم يفتح بعد؛ ثم الخطوة 8: تحويل صفحات `/mohkam/` القديمة (meta refresh + canonical) وتحويل Netlify إلى mohkamerp.com. حتى ذلك يبقى الموقع القديم عاملًا بنسخته.
+- **اكتمل (6/12 نحو 01:05):** الشهادة صدرت وEnforce HTTPS مفعّل؛ http وwww يتحولان إلى https://mohkamerp.com؛ 38 صفحة وملفاتها = 200 و_source = 404؛ روابط ACC وHR وassetlinks = 200.
+- صفحات `/mohkam/` القديمة (38) صارت تحويلًا (مستودع الحساب، الإيداع d32af96). للرجوع: `git revert d32af96` هناك.
+- Netlify: تحويله المنشور يشير للرابط القديم فيصل للدومين بقفزتين. ملفات `_source/netlify-redirect/` محدثة هنا ولم تُرفع إلى Netlify.
 
 
 ## الروابط
-- العام: https://hassanmelhadry-collab.github.io/mohkam/
-- النسخة الخاصة (Artifact): https://claude.ai/artifact/Do7RSGuYS1oayX289CBHai
-- الملفات المنشورة: مجلد `mohkam/` في هذا المستودع (38 صفحة).
+- العام: https://mohkamerp.com/
+- النسخة الخاصة (Artifact، قد تكون أقدم): https://claude.ai/artifact/Do7RSGuYS1oayX289CBHai
+- الملفات المنشورة: جذر هذا المستودع (38 صفحة).
 
 ## البناء والفحص والنشر (من داخل `_source/`)
     python3 src/build.py v5 out
     python3 tools/check.py "$PWD/out" /tmp/shots     # يحتاج playwright وchromium
-    cp out/* ../mohkam/ && git add ../mohkam && git commit && git push origin main
+    cp -r out/* .. && git add .. && git commit && git push origin main    # لا يُحذف ../CNAME
 
-- `v5/`: مدخلات القالب (الصفحات الأساسية وCSS وJS ورسوم SVG من النسخة السابقة). البناء يعتمد عليها.
+- `v5/`: مدخلات القالب (الصفحات الأساسية وCSS وJS ورسوم SVG). البناء يعتمد عليها.
 - `src/build.py` و`src/modules.py` و`src/extra.css`: المحتوى المضاف وتصحيحات العبارات (قاموس FIX).
-- هذا المصدر يحل محل build.v3.py وcontent2-4.py وart.py المحفوظة سابقًا.
 
 ## قواعد المحتوى
 - تحت الاسم: «إدارة سهلة.. وقرار محكم» / Easy Management, Precise Decision فقط.
@@ -36,11 +37,11 @@
 ## دفعة 5/12 الثانية
 - لقطات HR حقيقية ببيانات تجريبية (`_source/shots/`، مقصوصة من لقطات مستودع hr-cloud المؤرخة 3/11، دون اسم المستخدم). تُحدَّث عند توحيد الواجهة.
 - صفحتا `terms.html` و`privacy.html` بالعربية والإنجليزية، «مسودة قيد المراجعة القانونية» (المصدر `src/legal.py`).
-- canonical وog:url وsitemap على الرابط الجديد، و`robots.txt` في جذر المستودع.
+- canonical وog:url وsitemap وrobots.txt على mohkamerp.com.
 - Netlify القديم: تحويل إلى الرابط الجديد (ملفات `_source/netlify-redirect/`).
 
 ## المتبقي
 - لقطات ACC: لم توجد جلسة ديمو مفتوحة، فبقي رسم توضيحي.
 - مراجعة محامٍ للشروط والخصوصية.
-- البريد الرسمي، الدومين، Google Search Console (إضافة الرابط وإرسال sitemap.xml) بانتظار المالك.
+- البريد الرسمي، Google Search Console (إضافة mohkamerp.com وإرسال sitemap.xml) بانتظار المالك.
 - `.nojekyll` غير مضاف عمدًا (إضافته تنشر `_source`).
