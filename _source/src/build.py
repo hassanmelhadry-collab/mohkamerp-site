@@ -46,6 +46,8 @@ SHOT_P = shot('hr-payroll','مسير الرواتب','Payroll run')
 SHOT_AD = shot('acc-dashboard','لوحة تحكم مُحكَم ACC','Mohkam ACC dashboard')
 SHOT_AI = shot('acc-invoices','فواتير المبيعات في مُحكَم ACC','Sales invoices in Mohkam ACC')
 SHOT_AR = shot('acc-reports','التقارير والقوائم المالية في مُحكَم ACC','Reports and financial statements in Mohkam ACC')
+SHOT_AT = shot('acc-tax','تقرير ضريبة القيمة المضافة في مُحكَم ACC','VAT report in Mohkam ACC')
+SHOT_AM = shot('acc-multi','تبديل الشركات في مُحكَم ACC','Company switcher in Mohkam ACC')
 
 def st(k):
     T={"exp":("تصدير ملفات","File export"),"part":("جزئي","Partial"),"ok":("متاح الآن","Available now"),"wip":("جارٍ العمل","In progress"),"wait":("بانتظار الدور","Queued"),"plan":("مخطط له","Planned")}

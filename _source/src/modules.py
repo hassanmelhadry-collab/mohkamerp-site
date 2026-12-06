@@ -88,7 +88,7 @@ for prod,group in (("acc",ACC_M),("hr",HR_M)):
         rail=f'<aside class="rail"><h4>{bi("حالة الوحدة","Module status")}</h4><div class="big">{st(s)}</div><h4>{bi("المنتج","Product")}</h4><div class="big" style="font-size:18px"><a href="{prod}.html">{bi(pa,pe)}</a></div><h4>{bi("وحدات أخرى","Other modules")}</h4><ul>{rel}</ul></aside>'
         ill=f'<div class="illus">{MOCK_ACC if prod=="acc" else MOCK_HR}<p style="font-size:14px;color:var(--mu);margin:10px 0 26px">{bi("رسم توضيحي وليس لقطة من البرنامج.","An illustration, not a screenshot of the product.")}</p></div>'
         if prod=="hr": ill = SHOT_P if slug=="hr-payroll" else SHOT_D
-        if prod=="acc" and slug in ("acc-invoices","acc-reports"): ill = SHOT_AI if slug=="acc-invoices" else SHOT_AR
+        if prod=="acc" and slug in ("acc-invoices","acc-reports","acc-tax","acc-multi"): ill = {"acc-invoices":SHOT_AI,"acc-reports":SHOT_AR,"acc-tax":SHOT_AT,"acc-multi":SHOT_AM}[slug]
         body=(f'<div class="mod">{rail}<div><p class="lead" style="margin-top:0">{bi(la,le)}</p>{ill}<h2 style="font-size:26px">{bi("ما يقدمه فعلًا","What it does today")}</h2>{tl}{gapbox}'
               +note("هذه الحالات من مراجعة الكود واختبارات آلية وتجربة محدودة، وتُعاد مراجعتها قبل أي إطلاق تجاري. المخرجات النظامية والمحاسبية تساعد المستخدم، وهو المسؤول عن مراجعتها.","These statuses come from code review, automated tests and limited use, and are re-checked before any commercial launch. Statutory and accounting outputs assist the user, who remains responsible for reviewing them.")+'</div></div>')
         page(slug,ta,te,la,le,body,("modules","كل الوحدات","All modules"),f"{ta} في {pa}: ما يعمل اليوم وحالته بصدق.")

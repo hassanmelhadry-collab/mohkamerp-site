@@ -10,6 +10,13 @@
 - صفحات `/mohkam/` القديمة (38) صارت تحويلًا (مستودع الحساب، الإيداع d32af96). للرجوع: `git revert d32af96` هناك.
 - Netlify: تحويله المنشور يشير للرابط القديم فيصل للدومين بقفزتين. ملفات `_source/netlify-redirect/` محدثة هنا ولم تُرفع إلى Netlify.
 
+## سجلات Namecheap قبل التعديل (للتراجع فقط؛ من المالك 7/12)
+- CNAME لـ`www` إلى `parkingpage.namecheap.com.` (TTL 30 دقيقة).
+- URL Redirect (Unmasked) لـ`@` إلى `http://www.mohkamerp.com/`.
+- TXT لـ`@` (من إعدادات البريد، لم يُمس): `v=spf1 include:spf.efwd.registrar-servers.com ~all`.
+- DNSSEC غير مفعّل.
+- الدومين مكتمل (HTTPS وwww)، فلا يُنفَّذ شيء من خطة الربط.
+
 
 ## الروابط
 - العام: https://mohkamerp.com/
@@ -41,7 +48,8 @@
 - Netlify القديم: تحويل إلى الرابط الجديد (ملفات `_source/netlify-redirect/`).
 
 ## المتبقي
-- لقطات ACC: أُضيفت 7/12 (لوحة التحكم والفواتير والتقارير من ديمو ACC ببطاقة دور المالك، مقصوصة بالتكبير). تظهر في الرئيسية وacc وacc-invoices وacc-reports؛ بقية صفحات ACC ما زالت برسم توضيحي. لقطات HR لم تُحدَّث بعد.
+- لقطات 7/12 (من الديمو الحالي ببطاقة دور، مقصوصة بالتكبير، ببيانات تجريبية وبلا اسم المستخدم): ACC: لوحة التحكم، فواتير المبيعات، التقارير، تقرير الضريبة، تبديل الشركات. HR (ديمو `hassanmelhadry-collab.github.io/hr-cloud/demo/` ببطاقة «مدير HR»): لوحة التحكم ومسير الرواتب. ظاهرة في الرئيسية وacc وhr وصفحات الوحدات acc-invoices وacc-reports وacc-tax وacc-multi وhr-payroll.
+- ما زال برسم توضيحي: acc-inventory (مخزون الديمو فارغ)، acc-einvoice، acc-integration. صورة HR للجوال `hr-payroll-m.jpg` من 3/11 ولم تُحدَّث.
 - مراجعة محامٍ للشروط والخصوصية.
 - البريد الرسمي، Google Search Console (إضافة mohkamerp.com وإرسال sitemap.xml) بانتظار المالك.
 - `.nojekyll` غير مضاف عمدًا (إضافته تنشر `_source`).
