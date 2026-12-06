@@ -255,6 +255,7 @@ for old,new in (("ونسجل كل عملية في سجل تدقيق","ونسجل
     if old in js: js=js.replace(old,new)
     else: print('MISSING FIX app.js',old)
 open(f'{OUT}/app.js','w',encoding='utf-8').write(js)
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'official.py'),encoding='utf-8').read())
 open(f'{OUT}/robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n')
-open(f'{OUT}/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{BASE}{os.path.basename(f)}</loc></url>' for f in sorted(glob.glob(f'{OUT}/*.html')))+'</urlset>')
+open(f'{OUT}/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{BASE}{os.path.basename(f)}</loc></url>' for f in sorted(glob.glob(f'{OUT}/*.html')) if os.path.basename(f)!='404.html')+'</urlset>')
 print(len(glob.glob(f'{OUT}/*.html')),'pages')
