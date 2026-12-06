@@ -43,6 +43,9 @@ def shot(n, a, e, cls=''):
     return f'<figure class="shot {cls}"><img loading="lazy" src="{n}.jpg" alt="{e}"><figcaption>{bi(a+" — لقطة من البرنامج ببيانات تجريبية", e+" — product screenshot with sample data")}</figcaption></figure>'
 SHOT_D = shot('hr-dashboard','لوحة تحكم مُحكَم HR','Mohkam HR dashboard')
 SHOT_P = shot('hr-payroll','مسير الرواتب','Payroll run')
+SHOT_AD = shot('acc-dashboard','لوحة تحكم مُحكَم ACC','Mohkam ACC dashboard')
+SHOT_AI = shot('acc-invoices','فواتير المبيعات في مُحكَم ACC','Sales invoices in Mohkam ACC')
+SHOT_AR = shot('acc-reports','التقارير والقوائم المالية في مُحكَم ACC','Reports and financial statements in Mohkam ACC')
 
 def st(k):
     T={"exp":("تصدير ملفات","File export"),"part":("جزئي","Partial"),"ok":("متاح الآن","Available now"),"wip":("جارٍ العمل","In progress"),"wait":("بانتظار الدور","Queued"),"plan":("مخطط له","Planned")}
@@ -160,6 +163,7 @@ acc=sec("أقسام البرنامج","Program sections",grid([
  grp("الضرائب والإقفال","Tax and close",[("تجهيز بيانات الضريبة","Tax data preparation"),("إقفال الفترات","Period close"),("الفوترة الإلكترونية: قيد الإعداد","E-invoicing: in preparation")]),
  grp("التحليل والتقارير","Analysis and reporting",[("لوحات متابعة تنفيذية","Executive dashboards"),("منشئ التقارير","Report builder"),("تصدير","Export")]),
  grp("الرقابة والإدارة","Control and admin",[("الرقابة الداخلية والموافقات","Internal control and approvals"),("11 دورًا افتراضيًا","11 default roles"),("منتقي الشركات ومبدّل في الشريط العلوي","Company picker and top-bar switcher"),("إمكانية تثبيته كتطبيق","Installable as an app"),("النسخ الاحتياطي","Backup")])]),("أكثر من ستين صفحة مرتبة في أقسام واضحة.","60+ pages organised into clear sections."),"tint")
+acc+=sec("من داخل البرنامج","Inside the product",SHOT_AD+SHOT_AI+SHOT_AR,cls="alt")
 acc+=sec("يوم عمل نموذجي","A typical working day",steps([("صباحًا","Morning","لوحة المتابعة تعرض المستحقات والمدفوعات القريبة.","The dashboard shows dues and upcoming payments."),("أثناء العمل","During the day","فواتير وقيود بصلاحيات كل موظف.","Invoices and journals under each employee's permissions."),("قبل الإغلاق","Before closing","مراجعة الموافقات المعلقة.","Reviewing pending approvals."),("نهاية الشهر","Month end","إقفال الفترة وعرض التقارير.","Closing the period and presenting reports.")]),EX,"alt")
 acc+=status_card("الفوترة الإلكترونية (زاتكا) قيد الإعداد، ولن نعلنها متاحة قبل اختبارها واعتمادها.","E-invoicing (ZATCA) is in preparation and will not be announced until tested and approved.","tint")
 page('acc','مُحكَم ACC للمحاسبة','Mohkam ACC – Accounting','نظام محاسبة سحابي للمنشآت والمجموعات.','Cloud accounting for companies and groups.',acc,("hr","شاهد مُحكَم HR","See Mohkam HR"),"مُحكَم ACC برنامج محاسبي سحابي: قيود وفواتير وتقارير وضرائب.")
@@ -227,7 +231,8 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'modules.py'),
 FIX['index']+=[("نبني بمعايير عالمية:","نطمح إلى معايير عالمية:"),("We build to global standards:","We aim for global standards:")]
 h=fix('index',V5['index'])
 h=h.replace(MOCK_HR, '<div>'+SHOT_D+'</div>')
-FIX2=[("الرسوم أعلاه تصوّر توضيحي وليست لقطات من البرنامجين.","رسم ACC توضيحي. صورة HR لقطة من البرنامج ببيانات تجريبية."),("The visuals above are illustrations, not screenshots of the products.","The ACC visual is an illustration. The HR image is a product screenshot with sample data.")]
+h=h.replace(MOCK_ACC, '<div>'+SHOT_AD+'</div>')
+FIX2=[("الرسوم أعلاه تصوّر توضيحي وليست لقطات من البرنامجين.","الصورتان لقطتان من البرنامجين ببيانات تجريبية."),("The visuals above are illustrations, not screenshots of the products.","Both images are product screenshots with sample data.")]
 for o,n in FIX2:
     assert o in h, o; h=h.replace(o,n)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'legal.py'),encoding='utf-8').read())
