@@ -9,9 +9,9 @@ PSTAT=("نسخة تجريبية متاحة للعرض ببيانات وهمية.
 # ----- صفحة تواصل معنا -----
 cards=''.join(f'<div class="card"><h3>{bi(a,e)}</h3><p><b>{mail(k)}</b></p><p>{bi(d,f)}</p></div>' for k,a,e,d,f in MAILS)
 cards+=f'<div class="card"><h3>{bi("واتساب","WhatsApp")}</h3><p><b><a href="{WA}">+966 55 022 1850</a></b></p><p>{bi("أسرع طريق لطلب عرض أو سؤال سريع.","The quickest way to ask for a demo or a quick question.")}</p></div>'
-form=('<form class="form" onsubmit="return wa(this)"><input name="n" required placeholder="الاسم / Name" aria-label="الاسم / Name"><input name="c" required placeholder="الشركة / Company" aria-label="الشركة / Company">'
- '<select name="p" aria-label="المنتج / Product"><option>مُحكَم ACC للمحاسبة</option><option>مُحكَم HR للموارد البشرية</option><option>الاثنان / Both</option></select>'
- '<textarea name="m" rows="3" placeholder="رسالتك / Your message" aria-label="رسالتك / Your message"></textarea>'
+form=('<form class="form" onsubmit="return wa(this)"><input name="n" required placeholder="الاسم" aria-label="الاسم" data-ph-ar="الاسم" data-ph-en="Name" data-al-ar="الاسم" data-al-en="Name"><input name="c" required placeholder="الشركة" aria-label="الشركة" data-ph-ar="الشركة" data-ph-en="Company" data-al-ar="الشركة" data-al-en="Company">'
+ '<select name="p" aria-label="المنتج" data-al-ar="المنتج" data-al-en="Product">'+''.join(opt(a,a,e) for a,e in (("مُحكَم ACC للمحاسبة","Mohkam ACC accounting"),("مُحكَم HR للموارد البشرية","Mohkam HR"),("الاثنان","Both")))+'</select>'
+ '<textarea name="m" rows="3" placeholder="رسالتك" aria-label="رسالتك" data-ph-ar="رسالتك" data-ph-en="Your message" data-al-ar="رسالتك" data-al-en="Your message"></textarea>'
  '<button class="btn t" style="margin:0;border:0;cursor:pointer;font-family:inherit;font-size:17px" type="submit"><span class="ar">أرسل عبر واتساب</span><span class="en">Send via WhatsApp</span></button></form>')
 prod=''.join(f'<div class="card"><h3><a href="{s}.html">{bi(a,e)}</a></h3><p>{bi(*PSTAT)}</p><p><a class="btn" href="{s}.html" style="margin:0">{bi("تعرّف على المنتج","See the product")} ←</a></p></div>' for s,a,e in (("acc","مُحكَم ACC للمحاسبة","Mohkam ACC – Accounting"),("hr","مُحكَم HR للموارد البشرية","Mohkam HR – Human Resources")))
 cbody=(sec("العناوين الرسمية","Official addresses",'<div class="grid">'+cards+'</div>',lead=("اختر العنوان الأنسب لطلبك ليصل لمن يتابعه.","Pick the address that fits your request so it reaches the right person."),cls="tint")

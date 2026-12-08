@@ -8,7 +8,13 @@ def radio(name, val, a, e, checked=False):
 def field(idn, a, e, ctrl):
     return f'<div class="fld"><label for="{idn}">{bi(a,e)}</label>{ctrl}</div>'
 
-PLAN_OPTS = ''.join(f'<option value="{v}">{t}</option>' for v,t in (("undecided","لم أحدد بعد / Not sure yet"),("basic","أساسي / Basic"),("advanced","متقدم / Advanced"),("premium","بريميوم / Premium"),("ultra","ألترا / Ultra")))
+PLAN_OPTS = ''.join(opt(v,a,e) for v,a,e in (("undecided","لم أحدد بعد","Not sure yet"),("basic","أساسي","Basic"),("advanced","متقدم","Advanced"),("premium","بريميوم","Premium"),("ultra","ألترا","Ultra")))
+COUNTRIES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'countries.json'),encoding='utf-8'))
+_FIRST = ['SA','AE','KW','QA','BH','OM','EG','JO']
+def country_select(idn):
+    rows = sorted(COUNTRIES, key=lambda r: (0,_FIRST.index(r[0])) if r[0] in _FIRST else (1,r[2]))
+    return f'<select id="{idn}" name="country" autocomplete="country">' + ''.join(opt(c,a,e,f' data-dial="{d}"'+(' selected' if c=='SA' else '')) for c,a,e,d in rows) + '</select>'
+INTL_NOTE = bi("البرنامجان مصممان للسعودية. خارجها لا ندّعي توافقًا مع الضرائب أو الرواتب أو الأنظمة في بلدك، وتبقى الإعدادات ومراجعتها مسؤوليتك مع مختصك.","Both products are designed for Saudi Arabia. Elsewhere we do not claim compliance with your country's tax, payroll or legal rules; settings and their review remain with you and your adviser.")
 form = ('<form class="form order" id="orderForm" novalidate>'
  f'<fieldset><legend>{bi("المنتج","Product")}</legend>{radio("product","acc","مُحكَم ACC للمحاسبة","Mohkam ACC",True)}{radio("product","hr","مُحكَم HR للموارد البشرية","Mohkam HR")}{radio("product","both","الاثنان","Both")}</fieldset>'
  f'<fieldset><legend>{bi("نوع الطلب","Request type")}</legend>{radio("kind","demo","عرض تجريبي (ديمو)","Demo",True)}{radio("kind","subscribe","اشتراك","Subscription")}</fieldset>'
@@ -18,14 +24,17 @@ form = ('<form class="form order" id="orderForm" novalidate>'
  + field("f-users","عدد المستخدمين","Number of users",'<input id="f-users" name="users" type="number" min="1" max="5000" value="3" required inputmode="numeric">')
  + field("f-name","اسمك","Your name",'<input id="f-name" name="name" required minlength="2" maxlength="80" autocomplete="name">')
  + field("f-company","اسم المنشأة","Company name",'<input id="f-company" name="company" required minlength="2" maxlength="120" autocomplete="organization">')
+ + field("f-country","الدولة","Country",country_select("f-country"))
+ + '<div class="note" id="intlNote" hidden>' + INTL_NOTE + '</div>'
  + field("f-phone","رقم الجوال (مع مفتاح الدولة)","Mobile (with country code)",'<input id="f-phone" name="phone" type="tel" required maxlength="20" autocomplete="tel" dir="ltr" placeholder="+9665XXXXXXXX">')
  + field("f-email","البريد الإلكتروني (مطلوب للديمو)","Email (required for a demo)",'<input id="f-email" name="email" type="email" maxlength="120" autocomplete="email" dir="ltr">')
- + field("f-note","ملاحظات (اختياري)","Notes (optional)",'<textarea id="f-note" name="note" rows="3" maxlength="1000"></textarea>')
+ + field("f-note","ملاحظات (اختياري)","Notes (optional)",'<textarea id="f-note" name="note" rows="3" maxlength="920"></textarea>')
  + '<div class="hp" aria-hidden="true"><label>Website<input name="hp" tabindex="-1" autocomplete="off"></label></div>'
  + f'<label class="opt consent"><input type="checkbox" name="consent" required> <span>{bi("أوافق على حفظ هذه البيانات للتواصل معي بشأن طلبي، وفق","I agree that these details are stored so I can be contacted about my request, as described in the")} <a href="privacy.html">{bi("سياسة الخصوصية (مسودة)","Privacy policy (draft)")}</a>.</span></label>'
  + f'<button class="btn t" type="submit">{bi("أرسل الطلب","Send request")}</button>'
  + '<div id="orderMsg" class="msg" role="status" aria-live="polite"></div></form>')
 
+INTL_JS = '<script>'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'intl.js'),encoding='utf-8').read()+'</script>'
 ORDER_JS = """<script>
 (function(){
 var URL_=%r,KEY=%r,f=document.getElementById('orderForm'),m=document.getElementById('orderMsg'),pn=document.getElementById('payNote');
@@ -36,35 +45,39 @@ var q=new URLSearchParams(location.search);
 var p=q.get('plan');if(p&&f.elements.plan.querySelector('option[value="'+p.replace(/[^a-z]/g,'')+'"]'))f.elements.plan.value=p;
 function pay(){var demo=f.elements.kind.value==='demo';pn.hidden=demo;document.getElementById('demoNote').hidden=!demo;f.elements.email.required=demo}
 f.addEventListener('change',pay);pay();
+var intl=mkIntl(f.elements.country,f.elements.phone,document.getElementById('intlNote'));
 function say(text,cls){m.className='msg '+cls;m.textContent=text}
 function fallback(d,why){
- var s='طلب من الموقع\\nالمنتج: '+d.product+'\\nالنوع: '+d.kind+'\\nالباقة: '+d.plan+'\\nالمستخدمون: '+d.users+'\\nالاسم: '+d.name+'\\nالمنشأة: '+d.company+'\\nالجوال: '+d.phone+(d.email?'\\nالبريد: '+d.email:'')+(d.note?'\\nملاحظات: '+d.note:'');
+ var sj=t('طلب من الموقع','Website request');
+ var s=[sj,t('المنتج','Product')+': '+d.product,t('النوع','Type')+': '+d.kind,t('الباقة','Plan')+': '+d.plan,t('المستخدمون','Users')+': '+d.users,t('الاسم','Name')+': '+d.name,t('المنشأة','Company')+': '+d.company,t('الدولة','Country')+': '+d.country,t('الجوال','Mobile')+': '+d.phone].concat(d.email?[t('البريد','Email')+': '+d.email]:[],d.typed?[t('ملاحظات','Notes')+': '+d.typed]:[]).join('\\n');
  say((why?why+' ':'')+t('لم يُسجَّل الطلب آليًا. أرسله لنا بضغطة واحدة:','The request was not recorded automatically. Send it to us in one tap:'),'err');
  var w=document.createElement('a');w.className='btn t';w.target='_blank';w.rel='noopener';w.href='https://wa.me/966550221850?text='+encodeURIComponent(s);w.textContent=t('أرسل عبر واتساب','Send via WhatsApp');
- var e=document.createElement('a');e.className='btn';e.href='mailto:sales@mohkamerp.com?subject='+encodeURIComponent('طلب من الموقع')+'&body='+encodeURIComponent(s);e.textContent=t('أرسل بالبريد','Send by email');
+ var e=document.createElement('a');e.className='btn';e.href='mailto:sales@mohkamerp.com?subject='+encodeURIComponent(sj)+'&body='+encodeURIComponent(s);e.textContent=t('أرسل بالبريد','Send by email');
  m.appendChild(document.createElement('br'));m.appendChild(w);m.appendChild(e);
 }
 f.addEventListener('submit',function(ev){
  ev.preventDefault();
  var g=function(n){return (f.elements[n].value||'').trim()};
- var d={product:g('product'),kind:g('kind'),plan:g('plan'),users:parseInt(g('users'),10),name:g('name'),company:g('company'),phone:g('phone').replace(/[\\s()-]/g,''),email:g('email'),note:g('note'),lang:en()?'en':'ar',consent:f.elements.consent.checked,hp:g('hp')};
+ var d={product:g('product'),kind:g('kind'),plan:g('plan'),users:parseInt(g('users'),10),name:g('name'),company:g('company'),country:g('country'),phone:mkPhone(g('phone')),email:g('email'),typed:g('note'),lang:en()?'en':'ar',consent:f.elements.consent.checked,hp:g('hp')};
+ d.note='[الدولة: '+d.country+']'+(d.typed?' '+d.typed:'');
  var bad=null;
  if(!(d.users>=1&&d.users<=5000))bad=['users',t('أدخل عدد مستخدمين بين 1 و5000.','Enter a number of users between 1 and 5000.')];
  else if(d.kind==='demo'&&d.plan==='undecided')bad=['plan',t('اختر الباقة التي تريد تجربتها.','Choose the plan you want to try.')];
  else if(d.kind==='demo'&&!d.email)bad=['email',t('اكتب بريدك، فهو مطلوب للديمو.','Enter your email; it is required for a demo.')];
  else if(d.name.length<2)bad=['name',t('اكتب اسمك.','Enter your name.')];
  else if(d.company.length<2)bad=['company',t('اكتب اسم المنشأة.','Enter the company name.')];
- else if(!/^\\+?[0-9]{8,15}$/.test(d.phone))bad=['phone',t('رقم الجوال غير صحيح.','The mobile number is not valid.')];
+ else if(!intl.ok(d.phone))bad=['phone',t('اكتب رقم الجوال مع مفتاح الدولة، مثل +','Enter the mobile number with its country code, e.g. +')+intl.dial()+'…'];
  else if(d.email&&!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(d.email))bad=['email',t('البريد غير صحيح.','The email is not valid.')];
  else if(!d.consent)bad=['consent',t('يلزم الموافقة على حفظ البيانات.','Please agree to storing the details.')];
  if(bad){say(bad[1],'err');f.elements[bad[0]].focus();return}
  var b=f.querySelector('button[type=submit]');b.disabled=true;say(t('جارٍ الإرسال…','Sending…'),'');
  var c=new AbortController(),to=setTimeout(function(){c.abort()},12000);
- fetch(URL_,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p:d}),signal:c.signal})
+ var send=Object.assign({},d);delete send.typed;
+ fetch(URL_,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p:send}),signal:c.signal})
  .then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})})
  .then(function(x){clearTimeout(to);b.disabled=false;
-  if(x.s===200&&x.j&&x.j.ok){say(t('وصل طلبك. رقم الطلب: ','Request received. Reference: ')+(x.j.ref||'-')+t('. سنتواصل معك بعد مراجعته.','. We will contact you after reviewing it.'),'ok');f.reset();pay();return}
-  fallback(d,x.j&&x.j.code==='P0001'?x.j.message:'');})
+  if(x.s===200&&x.j&&x.j.ok){say(t('وصل طلبك. رقم الطلب: ','Request received. Reference: ')+(x.j.ref||'-')+t('. سنتواصل معك بعد مراجعته.','. We will contact you after reviewing it.'),'ok');f.reset();pay();intl.sync();return}
+  fallback(d,x.j&&x.j.code==='P0001'&&!en()?x.j.message:'');})
  .catch(function(){clearTimeout(to);b.disabled=false;fallback(d,'')});
 });
 })();
@@ -72,7 +85,7 @@ f.addEventListener('submit',function(ev){
 
 obody = ('<section class="tint"><div class="w">' + form + '</div></section>'
  + sec("ماذا يحدث بعد الإرسال","What happens next", steps([("نستلم الطلب","We receive it","يظهر لدينا للمراجعة.","It appears for our review."),("نراجعه","We review it","قد نتصل بك لتوضيح الاحتياج.","We may contact you to clarify your needs."),("ديمو أو متابعة","Demo or follow-up","للديمو نرسل لك رابطًا ببيانات تجريبية. وللاشتراك نتفق معك على التفاصيل.","For a demo we send you a link with sample data. For a subscription we agree the details with you.")]), cls="alt")
- + ORDER_JS)
+ + INTL_JS + ORDER_JS)
 page('order','اطلب / اشترك','Order','اختر المنتج والباقة وأرسل طلبك. لا دفع الآن.','Choose a product and plan and send your request. No payment now.', obody, ("help","مركز المساعدة","Help centre"), "اطلب عرضًا تجريبيًا أو سجّل رغبتك في الاشتراك في مُحكَم ACC أو HR.")
 
 # ----- مركز المساعدة (الإجابات من دليل البرنامجين وأسئلتهما الداخلية) -----
@@ -133,7 +146,7 @@ open(f'{OUT}/pay-test.html', 'w', encoding='utf-8').write(_h.replace('</head>', 
 
 # ----- شكوى أو بلاغ: رقم مرجعي في المتصفح ورسالة يرسلها العميل (إلى أن تتوفر دالة خادم تسجلها) -----
 def sel(idn, opts):
-    return f'<select id="{idn}">' + ''.join(f'<option value="{v}">{v} / {e}</option>' for v,e in opts) + '</select>'
+    return f'<select id="{idn}">' + ''.join(opt(v,v,e) for v,e in opts) + '</select>'
 cf = ('<form class="form order" id="cForm" novalidate>'
  + '<div class="note">' + bi('جرّب <a href="help.html">مركز المساعدة</a> أولًا. إن لم يحل مشكلتك فاكتبها هنا. <b>لا تصلنا الشكوى حتى ترسل الرسالة بنفسك</b> في الخطوة التالية.','Try the <a href="help.html">help centre</a> first. If it does not solve your problem, write it here. <b>We do not receive the complaint until you send the message yourself</b> in the next step.') + '</div>'
  + field("c-type","النوع","Type", sel("c-type",[("مشكلة فنية","Technical problem"),("شكوى","Complaint"),("اشتراك","Subscription"),("بياناتي","My data"),("أخرى","Other")]))
@@ -151,7 +164,8 @@ function ref(){var d=new Date(),a=new Uint8Array(4),c='ABCDEFGHJKMNPQRSTUVWXYZ23
 f.addEventListener('submit',function(e){e.preventDefault();
  var bad=g('c-name').length<2?['c-name',t('اكتب اسمك.','Enter your name.')]:!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(g('c-email'))?['c-email',t('البريد غير صحيح.','The email is not valid.')]:g('c-text').length<10?['c-text',t('صف المشكلة في عشرة أحرف على الأقل.','Describe the problem in at least ten characters.')]:null;
  if(bad){m.className='msg err';m.textContent=bad[1];document.getElementById(bad[0]).focus();return}
- var r=ref(),sub='['+r+'] '+g('c-type')+' - '+g('c-product'),body='الرقم المرجعي: '+r+'\\nالنوع: '+g('c-type')+'\\nالبرنامج: '+g('c-product')+'\\nالاسم: '+g('c-name')+'\\nالبريد: '+g('c-email')+(g('c-code')?'\\nرمز الشركة: '+g('c-code'):'')+'\\n\\n'+g('c-text');
+ var lab=function(i){var s=document.getElementById(i);return s.options[s.selectedIndex].textContent};
+ var r=ref(),sub='['+r+'] '+lab('c-type')+' - '+lab('c-product'),body=t('الرقم المرجعي','Reference')+': '+r+'\\n'+t('النوع','Type')+': '+lab('c-type')+'\\n'+t('البرنامج','Product')+': '+lab('c-product')+'\\n'+t('الاسم','Name')+': '+g('c-name')+'\\n'+t('البريد','Email')+': '+g('c-email')+(g('c-code')?'\\n'+t('رمز الشركة','Company code')+': '+g('c-code'):'')+'\\n\\n'+g('c-text');
  m.className='msg ok';m.textContent=t('رقمك المرجعي: '+r+' — احتفظ به. بقيت خطوة: أرسل الرسالة.','Your reference: '+r+' — keep it. One step left: send the message.');
  var a=document.createElement('a');a.className='btn t';a.href='mailto:support@mohkamerp.com?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);a.textContent=t('أرسل بالبريد','Send by email');
  var c=document.createElement('button');c.type='button';c.className='btn';c.textContent=t('انسخ نص الرسالة','Copy the message');c.onclick=function(){navigator.clipboard.writeText('support@mohkamerp.com\\n'+sub+'\\n'+body).then(function(){c.textContent=t('نُسخ','Copied')})};

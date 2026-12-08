@@ -10,6 +10,7 @@ def rd(n):
         h = h[h.index('<!DOCTYPE html>'):]
         h = h[:h.rindex('</script>') + 9] + '</body></html>'
     return h
+def opt(v, a, e, extra=''): return f'<option value="{v}" data-ar="{a}" data-en="{e}"{extra}>{a}</option>'
 def bi(a, e): return f'<span class="ar">{a}</span><span class="en">{e}</span>'
 V5 = {p: rd(p + '.html') for p in 'index products about roadmap security plans faq contact acc hr'.split()}
 SHELL = V5['about']
@@ -41,7 +42,7 @@ def write(slug, h):
     open(f'{OUT}/{slug}.html','w',encoding='utf-8').write(h)
 BASE='https://mohkamerp.com/'
 def shot(n, a, e, cls=''):
-    return f'<figure class="shot {cls}"><img loading="lazy" src="{n}.jpg" alt="{e}"><figcaption>{bi(a+" — لقطة من البرنامج ببيانات تجريبية", e+" — product screenshot with sample data")}</figcaption></figure>'
+    return f'<figure class="shot {cls}"><img loading="lazy" src="{n}.jpg" alt="{a}" data-alt-ar="{a}" data-alt-en="{e}"><figcaption>{bi(a+" — لقطة من البرنامج ببيانات تجريبية", e+" — product screenshot with sample data")}</figcaption></figure>'
 SHOT_D = shot('hr-dashboard','لوحة تحكم مُحكَم HR','Mohkam HR dashboard')
 SHOT_P = shot('hr-payroll','مسير الرواتب','Payroll run')
 SHOT_AD = shot('acc-dashboard','لوحة تحكم مُحكَم ACC','Mohkam ACC dashboard')
@@ -255,6 +256,9 @@ js=open(f'{SRC}/app.js',encoding='utf-8').read()
 for old,new in (("ونسجل كل عملية في سجل تدقيق","ونسجل العمليات الحساسة"),("log every action in an audit log","log sensitive actions")):
     if old in js: js=js.replace(old,new)
     else: print('MISSING FIX app.js',old)
+js+=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'i18n.js'),encoding='utf-8').read()
+for old,new in (("var t='مرحبًا مُحكَم، أنا '+g('n')+' من '+g('c')+'. أرغب في: '+g('p')+'. '+g('m');","var t=document.documentElement.lang==='en'?'Hello Mohkam, I am '+g('n')+' from '+g('c')+'. I am interested in: '+f.elements.p.options[f.elements.p.selectedIndex].textContent+'. '+g('m'):'مرحبًا مُحكَم، أنا '+g('n')+' من '+g('c')+'. أرغب في: '+g('p')+'. '+g('m');"),):
+    assert old in js, old[:30]; js=js.replace(old,new)
 open(f'{OUT}/app.js','w',encoding='utf-8').write(js)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'selfserve.py'),encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'checkout.py'),encoding='utf-8').read())

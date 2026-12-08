@@ -32,5 +32,15 @@ document.getElementById('bf').onsubmit=function(e){e.preventDefault();if(bi.valu
 var lg=document.getElementById('lg');if(lg)lg.addEventListener('click',function(){setTimeout(chips,50)});
 })();
 
-function wa(f){var g=function(n){return f.elements[n].value};var t='مرحبًا مُحكَم، أنا '+g('n')+' من '+g('c')+'. أرغب في: '+g('p')+'. '+g('m');window.open('https://wa.me/966550221850?text='+encodeURIComponent(t),'_blank');return false}
+function wa(f){var g=function(n){return f.elements[n].value};var t=document.documentElement.lang==='en'?'Hello Mohkam, I am '+g('n')+' from '+g('c')+'. I am interested in: '+f.elements.p.options[f.elements.p.selectedIndex].textContent+'. '+g('m'):'مرحبًا مُحكَم، أنا '+g('n')+' من '+g('c')+'. أرغب في: '+g('p')+'. '+g('m');window.open('https://wa.me/966550221850?text='+encodeURIComponent(t),'_blank');return false}
 (function(){var c=document.querySelector('nav a.cur');function s(){if(c&&innerWidth<=900)c.scrollIntoView({block:'nearest',inline:'center'})}s();var b=document.getElementById('lg');if(b)b.addEventListener('click',function(){setTimeout(s,50)});window.addEventListener('load',s);})();
+
+/* نصوص العناصر التي لا تقبل وسمين (خيارات، تلميحات، أسماء وصول، بدائل الصور) تتبع لغة الواجهة */
+(function(){
+var d=document.documentElement;
+function run(){var l=d.getAttribute('lang')==='en'?'en':'ar';
+ document.querySelectorAll('option[data-'+l+']').forEach(function(o){o.textContent=o.getAttribute('data-'+l)});
+ [['alt','data-alt-'],['placeholder','data-ph-'],['aria-label','data-al-']].forEach(function(p){document.querySelectorAll('['+p[1]+l+']').forEach(function(e){e.setAttribute(p[0],e.getAttribute(p[1]+l))})})}
+new MutationObserver(run).observe(d,{attributes:true,attributeFilter:['lang']});
+document.addEventListener('DOMContentLoaded',run);run();
+})();

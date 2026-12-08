@@ -17,8 +17,8 @@ def ck_in(idn,a,e,attrs=''):
     return field(idn,a,e,f'<input id="{idn}" autocomplete="off" {attrs}>')
 ck = ('<section class="tint"><div class="w"><div class="ckflag">' + bi("تجريبي — محاكاة. لا يُحصَّل مال، ولا يُنشأ حساب، ولا تُرسل بياناتك ولا تُحفظ. استخدم بيانات وهمية.","TEST — simulation. No money is charged, no account is created, and your details are not sent or saved. Use made-up data.") + '</div>'
  '<div class="form order" id="ck">'
- + ck_step(1,"البرنامج","Product",'<fieldset><legend>'+bi("اختر","Choose")+'</legend>'+radio("ckp","acc","مُحكَم ACC للمحاسبة","Mohkam ACC",True)+radio("ckp","hr","مُحكَم HR للموارد البشرية","Mohkam HR")+radio("ckp","both","الاثنان","Both")+'</fieldset>')
- + ck_step(2,"الباقة","Plan",'<fieldset><legend>'+bi("سعر تجريبي سنوي","Yearly test price")+'</legend>'+''.join(radio("ckl",k,f"{a} — {v:,} ريال سنويًا",f"{e} — SAR {v:,} a year",k=="basic") for k,a,e,v in CK_PLANS)+'</fieldset><p>'+bi("السعر سنوي لكل مستخدم ولكل برنامج.","Yearly, per user, per product.")+'</p>')
+ + ck_step(1,"البرنامج","Product",'<fieldset><legend>'+bi("اختر","Choose")+'</legend>'+radio("ckp","acc","مُحكَم ACC للمحاسبة","Mohkam ACC",True)+radio("ckp","hr","مُحكَم HR للموارد البشرية","Mohkam HR")+radio("ckp","both","الاثنان","Both")+'</fieldset>' + field("ck-country","الدولة","Country",country_select("ck-country")) + '<div class="note ckintl" hidden>' + INTL_NOTE + '</div>')
+ + ck_step(2,"الباقة","Plan",'<fieldset><legend>'+bi("سعر تجريبي سنوي","Yearly test price")+'</legend>'+''.join(radio("ckl",k,f'{a} — <span data-price="{k}">{v:,} ريال</span> سنويًا',f'{e} — <span data-price="{k}">SAR {v:,}</span> a year',k=="basic") for k,a,e,v in CK_PLANS)+'</fieldset><p>'+bi("السعر سنوي لكل مستخدم ولكل برنامج. الدولار تقريبي (3.75 ريال للدولار).","Yearly, per user, per product. USD is approximate (SAR 3.75 per USD).")+'</p>')
  + ck_step(3,"المستخدمون","Users",ck_in("ck-users","عدد المستخدمين","Number of users",'type="number" min="1" max="5000" value="3" inputmode="numeric"'))
  + ck_step(4,"الإجمالي","Total",'<div class="cksum" data-sum></div>')
  + ck_step(5,"بيانات المنشأة","Business details",
@@ -41,10 +41,14 @@ function t(a,e){return en()?e:a}
 function $(i){return document.getElementById(i)}
 function val(n){var r=root.querySelector('input[name="'+n+'"]:checked');return r?r.value:''}
 function users(){var v=$('ck-users').value.trim();return /^[0-9]{1,4}$/.test(v)?+v:0}
-function calc(){var p=P[val('ckl')],k=val('ckp'),n=k==='both'?2:1,u=users();return {p:p,k:k,n:n,u:u,total:p.v*u*n}}
+function calc(){var p=P[val('ckl')],k=val('ckp'),n=k==='both'?2:1,u=users();var sa=$('ck-country').value==='SA',v=sa?p.v:p.usd;return {p:p,k:k,n:n,u:u,sa:sa,v:v,total:v*u*n}}
+function money(v,sa,l){var x=v.toLocaleString('en-US');return sa?(l==='en'?'SAR '+x:x+' ريال'):(l==='en'?'about USD '+x:'نحو '+x+' دولار')}
+function prices(){var sa=$('ck-country').value==='SA';root.querySelectorAll('[data-price]').forEach(function(s){var p=P[s.getAttribute('data-price')];s.textContent=money(sa?p.v:p.usd,sa,s.closest('.en')?'en':'ar')})}
 function sum(){var c=calc(),prod=c.k==='acc'?'ACC':c.k==='hr'?'HR':'ACC + HR';
- var rows=[[t('البرنامج','Product'),prod],[t('الباقة','Plan'),t(c.p.a,c.p.e)],[t('المستخدمون','Users'),c.u],[t('الحساب','Calculation'),c.p.v.toLocaleString('en-US')+' × '+c.u+(c.n>1?' × 2':'')],[t('الإجمالي السنوي التجريبي','Test yearly total'),c.total.toLocaleString('en-US')+' '+t('ريال','SAR')]];
+ var rows=[[t('البرنامج','Product'),prod],[t('الدولة','Country'),$('ck-country').options[$('ck-country').selectedIndex].textContent],[t('الباقة','Plan'),t(c.p.a,c.p.e)],[t('المستخدمون','Users'),c.u],[t('الحساب','Calculation'),c.v.toLocaleString('en-US')+' × '+c.u+(c.n>1?' × 2':'')],[t('الإجمالي السنوي التجريبي','Test yearly total'),money(c.total,c.sa,en()?'en':'ar')]];
  root.querySelectorAll('[data-sum]').forEach(function(box){box.textContent='';var dl=document.createElement('dl');rows.forEach(function(r){var a=document.createElement('dt'),b=document.createElement('dd');a.textContent=r[0];b.textContent=r[1];dl.appendChild(a);dl.appendChild(b)});var s=document.createElement('small');s.textContent=t('أسعار تجريبية غير معتمدة، ولم تُحسب ضريبة.','Test prices, not approved; no tax calculated.');box.appendChild(dl);box.appendChild(s)})}
+var intl=mkIntl($('ck-country'),$('ck-phone'),root.querySelector('.ckintl'));
+$('ck-country').addEventListener('change',function(){prices();sum()});
 function say(x){msg.className='msg'+(x?' err':'');msg.textContent=x||''}
 function show(n){cur=n;say('');$('ck-failmsg').className='msg';$('ck-failmsg').textContent='';sum();root.querySelectorAll('.ckstep').forEach(function(s){s.hidden=+s.dataset.step!==n});var h=root.querySelector('.ckstep[data-step="'+n+'"] h2');h.focus({preventScroll:true});h.scrollIntoView({block:'center'})}
 function bad(){
@@ -52,7 +56,7 @@ function bad(){
  if(cur===5){var g=function(i){return $(i).value.trim()};
   if(g('ck-co').length<2)return ['ck-co',t('اكتب اسم المنشأة.','Enter the company name.')];
   if(g('ck-name').length<2)return ['ck-name',t('اكتب اسم المسؤول.','Enter the contact name.')];
-  if(!/^\\+?[0-9]{8,15}$/.test(g('ck-phone').replace(/[\\s()-]/g,'')))return ['ck-phone',t('رقم الجوال غير صحيح.','The mobile number is not valid.')];
+  if(!intl.ok(mkPhone(g('ck-phone'))))return ['ck-phone',t('اكتب رقم الجوال مع مفتاح الدولة.','Enter the mobile number with its country code.')];
   if(!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(g('ck-email')))return ['ck-email',t('البريد غير صحيح.','The email is not valid.')]}
  if(cur===6&&!$('ck-agree').checked)return ['ck-agree',t('يلزم الموافقة على المسودة للمتابعة.','Accept the draft to continue.')];
  return null}
@@ -61,11 +65,11 @@ root.addEventListener('click',function(e){var b=e.target.closest('button');if(!b
  else if(b.hasAttribute('data-back'))show(cur-1);
  else if(b.id==='ck-fail'){var m=$('ck-failmsg');m.className='msg err';m.textContent=t('محاكاة: لم يتم الدفع. لا تُنشأ شركة، ويمكنك المحاولة مرة أخرى.','Simulation: payment failed. No company is created; you can try again.')}
  else if(b.id==='ck-ok'){$('ck-ref').textContent='TEST-'+Date.now().toString(36).toUpperCase().slice(-6);show(8)}
- else if(b.id==='ck-again'){root.querySelectorAll('input').forEach(function(i){if(i.type==='radio'||i.type==='checkbox')i.checked=i.defaultChecked;else i.value=i.defaultValue});show(1)}});
+ else if(b.id==='ck-again'){root.querySelectorAll('input').forEach(function(i){if(i.type==='radio'||i.type==='checkbox')i.checked=i.defaultChecked;else i.value=i.defaultValue});$('ck-country').value='SA';intl.sync();prices();show(1)}});
 new MutationObserver(function(){sum();say('')}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-sum();
+prices();sum();
 })();
-</script>""" % json.dumps({k:{"a":a,"e":e,"v":v} for k,a,e,v in CK_PLANS}, ensure_ascii=False)
-page('checkout-test','تجربة رحلة الشراء','Purchase journey test','محاكاة داخلية. أسعار تجريبية.','Internal simulation. Test prices.', ck + CK_JS, ("order","اطلب / اشترك","Order"), "صفحة اختبار داخلية لرحلة الشراء.")
+</script>""" % json.dumps({k:{"a":a,"e":e,"v":v,"usd":round(v/3.75)} for k,a,e,v in CK_PLANS}, ensure_ascii=False)
+page('checkout-test','تجربة رحلة الشراء','Purchase journey test','محاكاة داخلية. أسعار تجريبية.','Internal simulation. Test prices.', ck + INTL_JS + CK_JS, ("order","اطلب / اشترك","Order"), "صفحة اختبار داخلية لرحلة الشراء.")
 _h = open(f'{OUT}/checkout-test.html', encoding='utf-8').read()
 open(f'{OUT}/checkout-test.html', 'w', encoding='utf-8').write(_h.replace('</head>', '<meta name="robots" content="noindex,nofollow"><style>a.wa,#bot,#fab{display:none!important}</style></head>', 1))
