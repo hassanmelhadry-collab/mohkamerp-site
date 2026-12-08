@@ -1,3 +1,4 @@
+import json
 #!/usr/bin/env python3
 """مُحكَم v6 (2026-12-05). المدخل: ملفات Version 5 المنشورة (القالب والصفحات الأساسية وCSS وJS ورسوم SVG)
 + محتوى content2-4 وزيادات build.v3 مدمجة هنا. التشغيل: python3 build.py <مجلد_v5> <مجلد_الناتج>"""
@@ -256,7 +257,8 @@ for old,new in (("ونسجل كل عملية في سجل تدقيق","ونسجل
     else: print('MISSING FIX app.js',old)
 open(f'{OUT}/app.js','w',encoding='utf-8').write(js)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'selfserve.py'),encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'checkout.py'),encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'official.py'),encoding='utf-8').read())
 open(f'{OUT}/robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n')
-open(f'{OUT}/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{BASE}{os.path.basename(f)}</loc></url>' for f in sorted(glob.glob(f'{OUT}/*.html')) if os.path.basename(f) not in ('404.html','pay-test.html'))+'</urlset>')
+open(f'{OUT}/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{BASE}{os.path.basename(f)}</loc></url>' for f in sorted(glob.glob(f'{OUT}/*.html')) if os.path.basename(f) not in ('404.html','pay-test.html','checkout-test.html'))+'</urlset>')
 print(len(glob.glob(f'{OUT}/*.html')),'pages')
