@@ -1,10 +1,10 @@
 # تجربة رحلة الشراء (محاكاة داخل المتصفح): noindex وغير مرتبطة من القوائم. لا إرسال ولا حفظ ولا حقول بطاقة ولا إنشاء حساب.
-# الأسعار تجريبية (أمر المالك 8/12) وغير معتمدة للنشر. «الاثنان» = السعر لكل برنامج.
-CK_PLANS = (("basic","أساسي","Basic",50),("advanced","متقدم","Advanced",90),("premium","بريميوم","Premium",140),("ultra","ألترا","Ultra",200))
+# الأسعار تجريبية سنوية لكل مستخدم (قرار المالك 8/12 23:40) وغير معتمدة للنشر. «الاثنان» = السعر لكل برنامج.
+CK_PLANS = (("basic","أساسي","Basic",600),("advanced","متقدم","Advanced",1080),("premium","بريميوم","Premium",1680),("ultra","ألترا","Ultra",2400))
 CK_AGREE = [
  ("الأطراف","Parties","مزوّد خدمة مُحكَم (الكيان قيد التأسيس) والمنشأة المشتركة المذكورة في الطلب.","The Mohkam service provider (entity under formation) and the subscribing business named in the order."),
  ("الاشتراك","Subscription","ترخيص استخدام للبرنامج والباقة وعدد المستخدمين المختارين، لأعمال المنشأة الداخلية.","A licence to use the chosen product, plan and number of users for the business's internal work."),
- ("الرسوم","Fees","شهرية لكل مستخدم. المبالغ في هذه الصفحة تجريبية وغير معتمدة، ولا يُحصَّل أي مال. الضريبة والتجديد والإلغاء والاسترداد تُحدَّد قبل الإطلاق.","Monthly per user. Amounts on this page are test figures, not approved, and nothing is charged. Tax, renewal, cancellation and refunds will be set before launch."),
+ ("الرسوم","Fees","سنوية لكل مستخدم. المبالغ في هذه الصفحة تجريبية وغير معتمدة، ولا يُحصَّل أي مال. الضريبة والتجديد والإلغاء والاسترداد تُحدَّد قبل الإطلاق.","Yearly per user. Amounts on this page are test figures, not approved, and nothing is charged. Tax, renewal, cancellation and refunds will be set before launch."),
  ("بيانات المنشأة","Business data","بيانات المنشأة ملك لها، ويعالجها المزوّد لتقديم الخدمة.","Business data belongs to the business; the provider processes it to deliver the service."),
  ("الدخول","Access","يختار مالك الحساب كلمة مروره بنفسه، وتتحمل المنشأة مسؤولية صلاحيات مستخدميها.","The account owner chooses their own password; the business is responsible for its users' permissions."),
  ("المخرجات النظامية","Statutory outputs","مخرجات المحاسبة والرواتب أدوات مساعدة، ويراجعها العميل ويعتمدها.","Accounting and payroll outputs are aids; the customer reviews and approves them."),
@@ -18,7 +18,7 @@ def ck_in(idn,a,e,attrs=''):
 ck = ('<section class="tint"><div class="w"><div class="ckflag">' + bi("تجريبي — محاكاة. لا يُحصَّل مال، ولا يُنشأ حساب، ولا تُرسل بياناتك ولا تُحفظ. استخدم بيانات وهمية.","TEST — simulation. No money is charged, no account is created, and your details are not sent or saved. Use made-up data.") + '</div>'
  '<div class="form order" id="ck">'
  + ck_step(1,"البرنامج","Product",'<fieldset><legend>'+bi("اختر","Choose")+'</legend>'+radio("ckp","acc","مُحكَم ACC للمحاسبة","Mohkam ACC",True)+radio("ckp","hr","مُحكَم HR للموارد البشرية","Mohkam HR")+radio("ckp","both","الاثنان","Both")+'</fieldset>')
- + ck_step(2,"الباقة","Plan",'<fieldset><legend>'+bi("سعر تجريبي شهري","Monthly test price")+'</legend>'+''.join(radio("ckl",k,f"{a} — {v} ريال",f"{e} — SAR {v}",k=="basic") for k,a,e,v in CK_PLANS)+'</fieldset><p>'+bi("السعر لكل مستخدم ولكل برنامج.","Per user, per product.")+'</p>')
+ + ck_step(2,"الباقة","Plan",'<fieldset><legend>'+bi("سعر تجريبي سنوي","Yearly test price")+'</legend>'+''.join(radio("ckl",k,f"{a} — {v:,} ريال سنويًا",f"{e} — SAR {v:,} a year",k=="basic") for k,a,e,v in CK_PLANS)+'</fieldset><p>'+bi("السعر سنوي لكل مستخدم ولكل برنامج.","Yearly, per user, per product.")+'</p>')
  + ck_step(3,"المستخدمون","Users",ck_in("ck-users","عدد المستخدمين","Number of users",'type="number" min="1" max="5000" value="3" inputmode="numeric"'))
  + ck_step(4,"الإجمالي","Total",'<div class="cksum" data-sum></div>')
  + ck_step(5,"بيانات المنشأة","Business details",
@@ -43,7 +43,7 @@ function val(n){var r=root.querySelector('input[name="'+n+'"]:checked');return r
 function users(){var v=$('ck-users').value.trim();return /^[0-9]{1,4}$/.test(v)?+v:0}
 function calc(){var p=P[val('ckl')],k=val('ckp'),n=k==='both'?2:1,u=users();return {p:p,k:k,n:n,u:u,total:p.v*u*n}}
 function sum(){var c=calc(),prod=c.k==='acc'?'ACC':c.k==='hr'?'HR':'ACC + HR';
- var rows=[[t('البرنامج','Product'),prod],[t('الباقة','Plan'),t(c.p.a,c.p.e)],[t('المستخدمون','Users'),c.u],[t('الحساب','Calculation'),c.p.v+' × '+c.u+(c.n>1?' × 2':'')],[t('الإجمالي الشهري التجريبي','Test monthly total'),c.total.toLocaleString('en-US')+' '+t('ريال','SAR')]];
+ var rows=[[t('البرنامج','Product'),prod],[t('الباقة','Plan'),t(c.p.a,c.p.e)],[t('المستخدمون','Users'),c.u],[t('الحساب','Calculation'),c.p.v.toLocaleString('en-US')+' × '+c.u+(c.n>1?' × 2':'')],[t('الإجمالي السنوي التجريبي','Test yearly total'),c.total.toLocaleString('en-US')+' '+t('ريال','SAR')]];
  root.querySelectorAll('[data-sum]').forEach(function(box){box.textContent='';var dl=document.createElement('dl');rows.forEach(function(r){var a=document.createElement('dt'),b=document.createElement('dd');a.textContent=r[0];b.textContent=r[1];dl.appendChild(a);dl.appendChild(b)});var s=document.createElement('small');s.textContent=t('أسعار تجريبية غير معتمدة، ولم تُحسب ضريبة.','Test prices, not approved; no tax calculated.');box.appendChild(dl);box.appendChild(s)})}
 function say(x){msg.className='msg'+(x?' err':'');msg.textContent=x||''}
 function show(n){cur=n;say('');$('ck-failmsg').className='msg';$('ck-failmsg').textContent='';sum();root.querySelectorAll('.ckstep').forEach(function(s){s.hidden=+s.dataset.step!==n});var h=root.querySelector('.ckstep[data-step="'+n+'"] h2');h.focus({preventScroll:true});h.scrollIntoView({block:'center'})}
