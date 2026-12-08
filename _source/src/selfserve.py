@@ -13,12 +13,13 @@ form = ('<form class="form order" id="orderForm" novalidate>'
  f'<fieldset><legend>{bi("المنتج","Product")}</legend>{radio("product","acc","مُحكَم ACC للمحاسبة","Mohkam ACC",True)}{radio("product","hr","مُحكَم HR للموارد البشرية","Mohkam HR")}{radio("product","both","الاثنان","Both")}</fieldset>'
  f'<fieldset><legend>{bi("نوع الطلب","Request type")}</legend>{radio("kind","demo","عرض تجريبي (ديمو)","Demo",True)}{radio("kind","subscribe","اشتراك","Subscription")}</fieldset>'
  '<div class="note" id="payNote" hidden>' + bi("لا دفع الآن ولا نطلب بيانات بطاقة. الأسعار لم تُعلن بعد، ولا يُحصَّل أي مبلغ قبل اكتمال الوضع النظامي للكيان. نسجل رغبتك ونتواصل معك.","No payment now and we do not ask for card details. Prices are not announced yet, and nothing is charged before the legal entity is complete. We record your interest and contact you.") + '</div>'
+ + '<div class="note" id="demoNote">' + bi("للديمو: اختر الباقة واكتب بريدك. نسخة ديمو واحدة لكل بريد ولكل جوال.","For a demo: choose a plan and enter your email. One demo per email address and per mobile number.") + '</div>'
  + field("f-plan","الباقة","Plan",f'<select id="f-plan" name="plan">{PLAN_OPTS}</select>')
  + field("f-users","عدد المستخدمين","Number of users",'<input id="f-users" name="users" type="number" min="1" max="5000" value="3" required inputmode="numeric">')
  + field("f-name","اسمك","Your name",'<input id="f-name" name="name" required minlength="2" maxlength="80" autocomplete="name">')
  + field("f-company","اسم المنشأة","Company name",'<input id="f-company" name="company" required minlength="2" maxlength="120" autocomplete="organization">')
  + field("f-phone","رقم الجوال (مع مفتاح الدولة)","Mobile (with country code)",'<input id="f-phone" name="phone" type="tel" required maxlength="20" autocomplete="tel" dir="ltr" placeholder="+9665XXXXXXXX">')
- + field("f-email","البريد الإلكتروني (اختياري)","Email (optional)",'<input id="f-email" name="email" type="email" maxlength="120" autocomplete="email" dir="ltr">')
+ + field("f-email","البريد الإلكتروني (مطلوب للديمو)","Email (required for a demo)",'<input id="f-email" name="email" type="email" maxlength="120" autocomplete="email" dir="ltr">')
  + field("f-note","ملاحظات (اختياري)","Notes (optional)",'<textarea id="f-note" name="note" rows="3" maxlength="1000"></textarea>')
  + '<div class="hp" aria-hidden="true"><label>Website<input name="hp" tabindex="-1" autocomplete="off"></label></div>'
  + f'<label class="opt consent"><input type="checkbox" name="consent" required> <span>{bi("أوافق على حفظ هذه البيانات للتواصل معي بشأن طلبي، وفق","I agree that these details are stored so I can be contacted about my request, as described in the")} <a href="privacy.html">{bi("سياسة الخصوصية (مسودة)","Privacy policy (draft)")}</a>.</span></label>'
@@ -33,7 +34,7 @@ function t(a,e){return en()?e:a}
 var q=new URLSearchParams(location.search);
 ['product','kind'].forEach(function(n){var v=q.get(n);if(v){var r=f.querySelector('input[name="'+n+'"][value="'+v.replace(/[^a-z]/g,'')+'"]');if(r)r.checked=true}});
 var p=q.get('plan');if(p&&f.elements.plan.querySelector('option[value="'+p.replace(/[^a-z]/g,'')+'"]'))f.elements.plan.value=p;
-function pay(){pn.hidden=f.elements.kind.value!=='subscribe'}
+function pay(){var demo=f.elements.kind.value==='demo';pn.hidden=demo;document.getElementById('demoNote').hidden=!demo;f.elements.email.required=demo}
 f.addEventListener('change',pay);pay();
 function say(text,cls){m.className='msg '+cls;m.textContent=text}
 function fallback(d,why){
@@ -49,6 +50,8 @@ f.addEventListener('submit',function(ev){
  var d={product:g('product'),kind:g('kind'),plan:g('plan'),users:parseInt(g('users'),10),name:g('name'),company:g('company'),phone:g('phone').replace(/[\\s()-]/g,''),email:g('email'),note:g('note'),lang:en()?'en':'ar',consent:f.elements.consent.checked,hp:g('hp')};
  var bad=null;
  if(!(d.users>=1&&d.users<=5000))bad=['users',t('أدخل عدد مستخدمين بين 1 و5000.','Enter a number of users between 1 and 5000.')];
+ else if(d.kind==='demo'&&d.plan==='undecided')bad=['plan',t('اختر الباقة التي تريد تجربتها.','Choose the plan you want to try.')];
+ else if(d.kind==='demo'&&!d.email)bad=['email',t('اكتب بريدك، فهو مطلوب للديمو.','Enter your email; it is required for a demo.')];
  else if(d.name.length<2)bad=['name',t('اكتب اسمك.','Enter your name.')];
  else if(d.company.length<2)bad=['company',t('اكتب اسم المنشأة.','Enter the company name.')];
  else if(!/^\\+?[0-9]{8,15}$/.test(d.phone))bad=['phone',t('رقم الجوال غير صحيح.','The mobile number is not valid.')];
@@ -77,6 +80,7 @@ HELP = [
 ("البداية والدخول","Getting started and sign-in",[
  ("كيف أجرّب البرنامج؟","How do I try the software?","أرسل طلب ديمو من صفحة «اطلب / اشترك». الديمو ببيانات تجريبية، فلا تُدخل فيه بيانات حقيقية.","Send a demo request from the Order page. The demo uses sample data, so do not enter real data."),
  ("كيف أدخل إلى شركتي؟","How do I sign in to my company?","اكتب رمز الشركة ثم اسم المستخدم وكلمة المرور. إن لم تعرف الرمز فاسأل مدير النظام في شركتك.","Enter the company code, then your username and password. If you do not know the code, ask your system administrator."),
+ ("لا أستطيع الدخول","I cannot sign in","تأكد من رمز الشركة واسم الدخول ولغة لوحة المفاتيح وزر Caps Lock، ثم حدّث الصفحة. إن بقيت المشكلة فاطلب من مدير النظام إعادة تعيين كلمة المرور.","Check the company code, username, keyboard language and Caps Lock, then refresh the page. If it persists, ask your system administrator to reset the password."),
  ("نسيت كلمة المرور","I forgot my password","اطلب من مالك الحساب أو مدير النظام في شركتك إعادة تعيينها.","Ask your account owner or system administrator to reset it."),
  ("ما شروط كلمة المرور؟","What are the password rules?","ثمانية أحرف فأكثر، وتجمع بين حروف وأرقام.","At least eight characters, with both letters and numbers."),
  ("كيف أثبّته على جوالي؟","How do I install it on my phone?","افتح البرنامج في متصفح الجوال ثم اختر «إضافة إلى الشاشة الرئيسية» أو زر «تثبيت التطبيق».","Open it in your phone browser, then choose Add to Home Screen or the Install app button."),
@@ -94,16 +98,23 @@ HELP = [
 ("بياناتك والدعم","Your data and support",[
  ("كيف آخذ نسخة من بياناتي؟","How do I take a copy of my data?","في HR نزّل نسخة كاملة من «النسخ الاحتياطي»، واحتفظ بها دوريًا.","In HR, download a full copy from Backup and keep it regularly."),
  ("الصفحة لا تعمل أو بطيئة","The page is slow or not working","حدّث الصفحة (Ctrl+Shift+R) وتأكد من الاتصال. إن استمرت المشكلة راسلنا بلقطة شاشة دون كلمات مرور أو بيانات موظفين.","Refresh the page (Ctrl+Shift+R) and check your connection. If it continues, send us a screenshot without passwords or employee data."),
- ("كيف أتواصل مع الدعم؟","How do I contact support?","البريد support@mohkamerp.com أو واتساب +966 55 022 1850. لا ترسل كلمة المرور أبدًا.","Email support@mohkamerp.com or WhatsApp +966 55 022 1850. Never send your password."),
+ ("كيف أقدّم شكوى أو أبلّغ عن مشكلة؟","How do I complain or report a problem?","من صفحة «تقديم شكوى»: تأخذ رقمًا مرجعيًا وترسلها مكتوبة إلى support@mohkamerp.com. لا ترسل كلمة المرور أبدًا.","Use the Submit a complaint page: you get a reference number and send it in writing to support@mohkamerp.com. Never send your password."),
+ ("هل أستطيع طلب ديمو ثانٍ؟","Can I request a second demo?","نسخة ديمو واحدة لكل بريد ولكل جوال.","One demo per email address and per mobile number."),
+ ("كيف أطلب حذف بياناتي المرسلة من الموقع؟","How do I delete the data I sent from the website?","راسل info@mohkamerp.com من البريد الذي استخدمته، أو اذكر رقم الجوال ورقم الطلب.","Write to info@mohkamerp.com from the email you used, or give the mobile number and request reference."),
+ ("كيف ألغي الاشتراك أو أغيّر الباقة؟","How do I cancel or change my plan?","البيع الإلكتروني لم يُفتح بعد. أرسل طلبك كتابةً من صفحة «تقديم شكوى» واختر «اشتراك».","Online sales are not open yet. Send your request in writing from the Submit a complaint page and choose Subscription."),
  ("كم السعر؟ وكيف أدفع؟","What is the price and how do I pay?","الأسعار لم تُعلن بعد، ولا يوجد دفع إلكتروني حاليًا. سجّل رغبتك من صفحة «اطلب / اشترك».","Prices are not announced yet and there is no online payment at present. Register your interest on the Order page.")]),
 ]
-hb = ('<section class="tint"><div class="w"><label for="hq" class="hql">' + bi("ابحث في المساعدة","Search help") + '</label><input id="hq" class="hq" type="search" autocomplete="off">'
+QUICK = [("order.html?kind=demo","طلب ديمو","Request a demo"),("order.html?kind=subscribe","طلب اشتراك","Request a subscription"),("#h-signin","لا أستطيع الدخول","I cannot sign in"),("#h-password","نسيت كلمة المرور","Forgot password"),("#h-price","الأسعار والدفع","Prices and payment"),("#h-backup","نسخة من بياناتي","Copy of my data"),("#h-delete","حذف بياناتي","Delete my data"),("complaint.html","تقديم شكوى","Submit a complaint")]
+HIDS = {"I cannot sign in":"h-signin","I forgot my password":"h-password","What is the price and how do I pay?":"h-price","How do I take a copy of my data?":"h-backup","How do I delete the data I sent from the website?":"h-delete"}
+hb = ('<section class="tint"><div class="w"><h2>' + bi("ماذا تريد أن تفعل؟","What do you want to do?") + '</h2><div class="quick">' + ''.join(f'<a class="btn t" href="{u}">{bi(a,e)}</a>' for u,a,e in QUICK) + '</div><label for="hq" class="hql">' + bi("ابحث في المساعدة","Search help") + '</label><input id="hq" class="hq" type="search" autocomplete="off">'
  + '<p id="hnone" class="note" hidden>' + bi('لا توجد نتيجة. راسلنا على support@mohkamerp.com.','No result. Write to support@mohkamerp.com.') + '</p>'
- + ''.join(f'<div class="hcat"><h2>{bi(a,e)}</h2>' + ''.join(f'<details class="qa"><summary>{bi(qa,qe)}</summary><p>{bi(aa,ae)}</p></details>' for qa,qe,aa,ae in items) + '</div>' for a,e,items in HELP)
+ + ''.join(f'<div class="hcat"><h2>{bi(a,e)}</h2>' + ''.join((f'<details class="qa" id="{HIDS[qe]}">' if qe in HIDS else '<details class="qa">') + f'<summary>{bi(qa,qe)}</summary><p>{bi(aa,ae)}</p></details>' for qa,qe,aa,ae in items) + '</div>' for a,e,items in HELP)
  + '</div></section>'
  + """<script>(function(){var i=document.getElementById('hq'),n=document.getElementById('hnone');
 function norm(s){return s.toLowerCase().replace(/[\\u064B-\\u0652]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')}
-i.addEventListener('input',function(){var q=norm(i.value.trim()),hits=0;document.querySelectorAll('.hcat').forEach(function(c){var k=0;c.querySelectorAll('details').forEach(function(d){var ok=!q||norm(d.textContent).indexOf(q)>-1;d.hidden=!ok;if(ok){k++;hits++}});c.hidden=!k});n.hidden=hits>0});})();</script>""")
+i.addEventListener('input',function(){var q=norm(i.value.trim()),hits=0;document.querySelectorAll('.hcat').forEach(function(c){var k=0;c.querySelectorAll('details').forEach(function(d){var ok=!q||norm(d.textContent).indexOf(q)>-1;d.hidden=!ok;if(ok){k++;hits++}});c.hidden=!k});n.hidden=hits>0});
+function jump(){var d=location.hash&&document.getElementById(location.hash.slice(1));if(d&&d.tagName==='DETAILS'){d.open=true;d.scrollIntoView({block:'center'})}}
+addEventListener('hashchange',jump);jump();})();</script>""")
 page('help','مركز المساعدة','Help centre','إجابات سريعة قبل أن تحتاج الدعم.','Quick answers before you need support.', hb, ("order","اطلب / اشترك","Order"), "مركز مساعدة مُحكَم: الدخول، خطوات ACC وHR الأولى، البيانات والدعم.")
 
 # ----- تجربة الدفع: بيئة Paddle التجريبية فقط (غير مربوطة بالقائمة، noindex) -----
@@ -119,3 +130,30 @@ if(window.Paddle)return go();var s=document.createElement('script');s.src='https
 page('pay-test','تجربة الدفع','Payment test','وضع تجريبي فقط.','Test mode only.', pb, ("order","اطلب / اشترك","Order"), "صفحة اختبار داخلية لبيئة الدفع التجريبية.")
 _h = open(f'{OUT}/pay-test.html', encoding='utf-8').read()
 open(f'{OUT}/pay-test.html', 'w', encoding='utf-8').write(_h.replace('</head>', '<meta name="robots" content="noindex"></head>', 1))
+
+# ----- شكوى أو بلاغ: رقم مرجعي في المتصفح ورسالة يرسلها العميل (إلى أن تتوفر دالة خادم تسجلها) -----
+def sel(idn, opts):
+    return f'<select id="{idn}">' + ''.join(f'<option value="{v}">{v} / {e}</option>' for v,e in opts) + '</select>'
+cf = ('<form class="form order" id="cForm" novalidate>'
+ + '<div class="note">' + bi('جرّب <a href="help.html">مركز المساعدة</a> أولًا. إن لم يحل مشكلتك فاكتبها هنا. <b>لا تصلنا الشكوى حتى ترسل الرسالة بنفسك</b> في الخطوة التالية.','Try the <a href="help.html">help centre</a> first. If it does not solve your problem, write it here. <b>We do not receive the complaint until you send the message yourself</b> in the next step.') + '</div>'
+ + field("c-type","النوع","Type", sel("c-type",[("مشكلة فنية","Technical problem"),("شكوى","Complaint"),("اشتراك","Subscription"),("بياناتي","My data"),("أخرى","Other")]))
+ + field("c-product","البرنامج","Product", sel("c-product",[("ACC","ACC"),("HR","HR"),("الموقع","Website")]))
+ + field("c-name","اسمك","Your name",'<input id="c-name" maxlength="80" autocomplete="name">')
+ + field("c-email","بريدك","Your email",'<input id="c-email" type="email" maxlength="120" dir="ltr" autocomplete="email">')
+ + field("c-code","رمز الشركة (اختياري)","Company code (optional)",'<input id="c-code" maxlength="31" dir="ltr">')
+ + field("c-text","وصف المشكلة (دون كلمات مرور أو بيانات موظفين)","Describe it (no passwords or employee data)",'<textarea id="c-text" rows="6" maxlength="1500"></textarea>')
+ + f'<button class="btn t" type="submit">{bi("أصدر الرقم المرجعي","Get a reference number")}</button><div id="cMsg" class="msg" role="status" aria-live="polite"></div></form>')
+C_JS = """<script>(function(){var f=document.getElementById('cForm'),m=document.getElementById('cMsg');
+function en(){return document.documentElement.lang==='en'}
+function t(a,e){return en()?e:a}
+function g(i){return document.getElementById(i).value.trim()}
+function ref(){var d=new Date(),a=new Uint8Array(4),c='ABCDEFGHJKMNPQRSTUVWXYZ23456789',s='';crypto.getRandomValues(a);for(var i=0;i<4;i++)s+=c[a[i]%c.length];return 'C-'+String(d.getFullYear()).slice(2)+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2)+'-'+s}
+f.addEventListener('submit',function(e){e.preventDefault();
+ var bad=g('c-name').length<2?['c-name',t('اكتب اسمك.','Enter your name.')]:!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(g('c-email'))?['c-email',t('البريد غير صحيح.','The email is not valid.')]:g('c-text').length<10?['c-text',t('صف المشكلة في عشرة أحرف على الأقل.','Describe the problem in at least ten characters.')]:null;
+ if(bad){m.className='msg err';m.textContent=bad[1];document.getElementById(bad[0]).focus();return}
+ var r=ref(),sub='['+r+'] '+g('c-type')+' - '+g('c-product'),body='الرقم المرجعي: '+r+'\\nالنوع: '+g('c-type')+'\\nالبرنامج: '+g('c-product')+'\\nالاسم: '+g('c-name')+'\\nالبريد: '+g('c-email')+(g('c-code')?'\\nرمز الشركة: '+g('c-code'):'')+'\\n\\n'+g('c-text');
+ m.className='msg ok';m.textContent=t('رقمك المرجعي: '+r+' — احتفظ به. بقيت خطوة: أرسل الرسالة.','Your reference: '+r+' — keep it. One step left: send the message.');
+ var a=document.createElement('a');a.className='btn t';a.href='mailto:support@mohkamerp.com?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);a.textContent=t('أرسل بالبريد','Send by email');
+ var c=document.createElement('button');c.type='button';c.className='btn';c.textContent=t('انسخ نص الرسالة','Copy the message');c.onclick=function(){navigator.clipboard.writeText('support@mohkamerp.com\\n'+sub+'\\n'+body).then(function(){c.textContent=t('نُسخ','Copied')})};
+ m.appendChild(document.createElement('br'));m.appendChild(a);m.appendChild(c);});})();</script>"""
+page('complaint','تقديم شكوى','Submit a complaint','شكوى مكتوبة برقم مرجعي.','A written complaint with a reference number.', '<section class="tint"><div class="w">'+cf+'</div></section>'+C_JS, ("help","مركز المساعدة","Help centre"), "قدّم شكوى أو بلاغًا مكتوبًا برقم مرجعي إلى مُحكَم.")

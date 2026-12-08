@@ -141,3 +141,4 @@ nav a.cur,.btn.t{color:var(--n2)}
 .cksum dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:0 0 8px;background:#fff;border:1px solid #bcd9db;border-radius:12px;padding:14px}.cksum dd{margin:0;font-weight:700}
 .ckagree{max-height:260px;overflow:auto;background:#fff;border:1px solid #bcd9db;border-radius:12px;padding:6px 16px}
 .ckpay{border:3px dashed #b8860b;border-radius:14px;padding:14px;display:grid;gap:10px;background:#fffdf5}.ckmock{opacity:.75;display:grid;gap:10px;border:1px dashed #8aa;border-radius:12px;padding:12px;min-width:0}
+.quick{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 22px}.quick .btn{margin:0}

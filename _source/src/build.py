@@ -23,7 +23,7 @@ MOCK_ACC = block(V5['index'], '<div class="mock">')
 MOCK_HR = block(V5['index'][V5['index'].index(MOCK_ACC, V5['index'].index('<section class="alt">')) + len(MOCK_ACC):], '<div class="mock">')
 
 NAV = [("index","الرئيسية","Home"),("products","المنتجات","Products"),("features","الميزات","Features"),("integrations","الربط والتوسع","Integrations"),("resources","الموارد","Resources"),("roadmap","خارطة الطريق","Roadmap"),("security","الأمان والثقة","Security"),("plans","الباقات","Plans"),("order","اطلب / اشترك","Order"),("contact","تواصل معنا","Contact")]
-EXTRA = [("help","مركز المساعدة","Help centre"),("solutions","الحلول","Solutions"),("about","من نحن","About"),("faq","الأسئلة الشائعة","FAQ"),("modules","الوحدات","Modules"),("cases","سيناريوهات","Scenarios"),("acc","مُحكَم ACC","Mohkam ACC"),("hr","مُحكَم HR","Mohkam HR")]
+EXTRA = [("help","مركز المساعدة","Help centre"),("complaint","تقديم شكوى","Submit a complaint"),("solutions","الحلول","Solutions"),("about","من نحن","About"),("faq","الأسئلة الشائعة","FAQ"),("modules","الوحدات","Modules"),("cases","سيناريوهات","Scenarios"),("acc","مُحكَم ACC","Mohkam ACC"),("hr","مُحكَم HR","Mohkam HR")]
 def nav_html(slug):
     return ''.join(f'<a href="{s}.html" class="{"cur" if s==slug else ""}"' + (' aria-current="page"' if s==slug else '') + f'>{bi(a,e)}</a>' for s,a,e in NAV)
 FOOT = ''.join(f'<a href="{s}.html">{bi(a,e)}</a>' for s,a,e in NAV+EXTRA)
