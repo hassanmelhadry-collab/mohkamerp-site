@@ -21,8 +21,8 @@ def block(h, start):
 MOCK_ACC = block(V5['index'], '<div class="mock">')
 MOCK_HR = block(V5['index'][V5['index'].index(MOCK_ACC, V5['index'].index('<section class="alt">')) + len(MOCK_ACC):], '<div class="mock">')
 
-NAV = [("index","الرئيسية","Home"),("products","المنتجات","Products"),("features","الميزات","Features"),("integrations","الربط والتوسع","Integrations"),("resources","الموارد","Resources"),("roadmap","خارطة الطريق","Roadmap"),("security","الأمان والثقة","Security"),("plans","الباقات","Plans"),("contact","تواصل معنا","Contact")]
-EXTRA = [("solutions","الحلول","Solutions"),("about","من نحن","About"),("faq","الأسئلة الشائعة","FAQ"),("modules","الوحدات","Modules"),("cases","سيناريوهات","Scenarios"),("acc","مُحكَم ACC","Mohkam ACC"),("hr","مُحكَم HR","Mohkam HR")]
+NAV = [("index","الرئيسية","Home"),("products","المنتجات","Products"),("features","الميزات","Features"),("integrations","الربط والتوسع","Integrations"),("resources","الموارد","Resources"),("roadmap","خارطة الطريق","Roadmap"),("security","الأمان والثقة","Security"),("plans","الباقات","Plans"),("order","اطلب / اشترك","Order"),("contact","تواصل معنا","Contact")]
+EXTRA = [("help","مركز المساعدة","Help centre"),("solutions","الحلول","Solutions"),("about","من نحن","About"),("faq","الأسئلة الشائعة","FAQ"),("modules","الوحدات","Modules"),("cases","سيناريوهات","Scenarios"),("acc","مُحكَم ACC","Mohkam ACC"),("hr","مُحكَم HR","Mohkam HR")]
 def nav_html(slug):
     return ''.join(f'<a href="{s}.html" class="{"cur" if s==slug else ""}"' + (' aria-current="page"' if s==slug else '') + f'>{bi(a,e)}</a>' for s,a,e in NAV)
 FOOT = ''.join(f'<a href="{s}.html">{bi(a,e)}</a>' for s,a,e in NAV+EXTRA)
@@ -255,7 +255,8 @@ for old,new in (("ونسجل كل عملية في سجل تدقيق","ونسجل
     if old in js: js=js.replace(old,new)
     else: print('MISSING FIX app.js',old)
 open(f'{OUT}/app.js','w',encoding='utf-8').write(js)
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'selfserve.py'),encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'official.py'),encoding='utf-8').read())
 open(f'{OUT}/robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n')
-open(f'{OUT}/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{BASE}{os.path.basename(f)}</loc></url>' for f in sorted(glob.glob(f'{OUT}/*.html')) if os.path.basename(f)!='404.html')+'</urlset>')
+open(f'{OUT}/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{BASE}{os.path.basename(f)}</loc></url>' for f in sorted(glob.glob(f'{OUT}/*.html')) if os.path.basename(f) not in ('404.html','pay-test.html'))+'</urlset>')
 print(len(glob.glob(f'{OUT}/*.html')),'pages')

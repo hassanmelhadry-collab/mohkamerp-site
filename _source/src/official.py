@@ -42,6 +42,9 @@ for f in glob.glob(f'{OUT}/*.html'):
     slug=os.path.basename(f)[:-5]; h=open(f,encoding='utf-8').read()
     h=re.sub(r'<div><h4><span class="ar">تواصل</span><span class="en">Contact</span></h4>.*?</p></div>',lambda m:FOOTC,h,count=1,flags=re.S)
     if 'favicon.svg' not in h: h=h.replace('</head>',HEADX+'</head>',1)
+    if slug!='order' and slug!='404': h=h.replace('<a class="btn" href="contact.html"><span class="ar">اطلب عرض','<a class="btn" href="order.html"><span class="ar">اطلب عرض').replace('href="contact.html#demo"','href="order.html"')
+    if slug=='plans': h=re.sub(r'(<h3><span class="ar">(أساسي|متقدم|بريميوم|ألترا)</span><span class="en">(Basic|Advanced|Premium|Ultra)</span></h3>.*?</p>)',lambda m:m[1]+f'<p><a class="btn t" style="margin:0" href="order.html?kind=subscribe&plan={m[3].lower()}">'+bi('اطلب هذه الباقة','Request this plan')+'</a></p>',h,flags=re.S)
+    if slug in ('faq','resources'): h=h.replace(NX,'<section><div class="w"><p><a class="btn t" href="help.html">'+bi('مركز المساعدة','Help centre')+'</a></p></div></section>'+NX,1)
     if slug=='404': h=h.replace('</head>','<meta name="robots" content="noindex"></head>',1)
     if slug=='index': h=h.replace('</head>','<script type="application/ld+json">'+json.dumps(ORG,ensure_ascii=False)+'</script></head>',1)
     add=[]

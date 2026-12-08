@@ -1,0 +1,121 @@
+# الخدمة الذاتية: «اطلب / اشترك»، مركز المساعدة، وصفحة تجربة الدفع (وضع تجريبي فقط). يُنفَّذ من build.py قبل official.py
+# الطلبات تُرسل إلى دالة واحدة في قاعدة ACC (site_request_submit) وتظهر للمالك في لوحة البائع. المفتاح publishable عام ومخصص للمتصفح.
+API_URL = 'https://mltyzkaxfdkbqcfxbrkv.supabase.co/rest/v1/rpc/site_request_submit'
+API_KEY = 'sb_publishable_7VlBCqOaVLHgmyD4qh2TVw_K0YyZGoJ'
+
+def radio(name, val, a, e, checked=False):
+    return f'<label class="opt"><input type="radio" name="{name}" value="{val}"{" checked" if checked else ""}> {bi(a,e)}</label>'
+def field(idn, a, e, ctrl):
+    return f'<div class="fld"><label for="{idn}">{bi(a,e)}</label>{ctrl}</div>'
+
+PLAN_OPTS = ''.join(f'<option value="{v}">{t}</option>' for v,t in (("undecided","لم أحدد بعد / Not sure yet"),("basic","أساسي / Basic"),("advanced","متقدم / Advanced"),("premium","بريميوم / Premium"),("ultra","ألترا / Ultra")))
+form = ('<form class="form order" id="orderForm" novalidate>'
+ f'<fieldset><legend>{bi("المنتج","Product")}</legend>{radio("product","acc","مُحكَم ACC للمحاسبة","Mohkam ACC",True)}{radio("product","hr","مُحكَم HR للموارد البشرية","Mohkam HR")}{radio("product","both","الاثنان","Both")}</fieldset>'
+ f'<fieldset><legend>{bi("نوع الطلب","Request type")}</legend>{radio("kind","demo","عرض تجريبي (ديمو)","Demo",True)}{radio("kind","subscribe","اشتراك","Subscription")}</fieldset>'
+ '<div class="note" id="payNote" hidden>' + bi("لا دفع الآن ولا نطلب بيانات بطاقة. الأسعار لم تُعلن بعد، ولا يُحصَّل أي مبلغ قبل اكتمال الوضع النظامي للكيان. نسجل رغبتك ونتواصل معك.","No payment now and we do not ask for card details. Prices are not announced yet, and nothing is charged before the legal entity is complete. We record your interest and contact you.") + '</div>'
+ + field("f-plan","الباقة","Plan",f'<select id="f-plan" name="plan">{PLAN_OPTS}</select>')
+ + field("f-users","عدد المستخدمين","Number of users",'<input id="f-users" name="users" type="number" min="1" max="5000" value="3" required inputmode="numeric">')
+ + field("f-name","اسمك","Your name",'<input id="f-name" name="name" required minlength="2" maxlength="80" autocomplete="name">')
+ + field("f-company","اسم المنشأة","Company name",'<input id="f-company" name="company" required minlength="2" maxlength="120" autocomplete="organization">')
+ + field("f-phone","رقم الجوال (مع مفتاح الدولة)","Mobile (with country code)",'<input id="f-phone" name="phone" type="tel" required maxlength="20" autocomplete="tel" dir="ltr" placeholder="+9665XXXXXXXX">')
+ + field("f-email","البريد الإلكتروني (اختياري)","Email (optional)",'<input id="f-email" name="email" type="email" maxlength="120" autocomplete="email" dir="ltr">')
+ + field("f-note","ملاحظات (اختياري)","Notes (optional)",'<textarea id="f-note" name="note" rows="3" maxlength="1000"></textarea>')
+ + '<div class="hp" aria-hidden="true"><label>Website<input name="hp" tabindex="-1" autocomplete="off"></label></div>'
+ + f'<label class="opt consent"><input type="checkbox" name="consent" required> <span>{bi("أوافق على حفظ هذه البيانات للتواصل معي بشأن طلبي، وفق","I agree that these details are stored so I can be contacted about my request, as described in the")} <a href="privacy.html">{bi("سياسة الخصوصية (مسودة)","Privacy policy (draft)")}</a>.</span></label>'
+ + f'<button class="btn t" type="submit">{bi("أرسل الطلب","Send request")}</button>'
+ + '<div id="orderMsg" class="msg" role="status" aria-live="polite"></div></form>')
+
+ORDER_JS = """<script>
+(function(){
+var URL_=%r,KEY=%r,f=document.getElementById('orderForm'),m=document.getElementById('orderMsg'),pn=document.getElementById('payNote');
+function en(){return document.documentElement.lang==='en'}
+function t(a,e){return en()?e:a}
+var q=new URLSearchParams(location.search);
+['product','kind'].forEach(function(n){var v=q.get(n);if(v){var r=f.querySelector('input[name="'+n+'"][value="'+v.replace(/[^a-z]/g,'')+'"]');if(r)r.checked=true}});
+var p=q.get('plan');if(p&&f.elements.plan.querySelector('option[value="'+p.replace(/[^a-z]/g,'')+'"]'))f.elements.plan.value=p;
+function pay(){pn.hidden=f.elements.kind.value!=='subscribe'}
+f.addEventListener('change',pay);pay();
+function say(text,cls){m.className='msg '+cls;m.textContent=text}
+function fallback(d,why){
+ var s='طلب من الموقع\\nالمنتج: '+d.product+'\\nالنوع: '+d.kind+'\\nالباقة: '+d.plan+'\\nالمستخدمون: '+d.users+'\\nالاسم: '+d.name+'\\nالمنشأة: '+d.company+'\\nالجوال: '+d.phone+(d.email?'\\nالبريد: '+d.email:'')+(d.note?'\\nملاحظات: '+d.note:'');
+ say((why?why+' ':'')+t('لم يُسجَّل الطلب آليًا. أرسله لنا بضغطة واحدة:','The request was not recorded automatically. Send it to us in one tap:'),'err');
+ var w=document.createElement('a');w.className='btn t';w.target='_blank';w.rel='noopener';w.href='https://wa.me/966550221850?text='+encodeURIComponent(s);w.textContent=t('أرسل عبر واتساب','Send via WhatsApp');
+ var e=document.createElement('a');e.className='btn';e.href='mailto:sales@mohkamerp.com?subject='+encodeURIComponent('طلب من الموقع')+'&body='+encodeURIComponent(s);e.textContent=t('أرسل بالبريد','Send by email');
+ m.appendChild(document.createElement('br'));m.appendChild(w);m.appendChild(e);
+}
+f.addEventListener('submit',function(ev){
+ ev.preventDefault();
+ var g=function(n){return (f.elements[n].value||'').trim()};
+ var d={product:g('product'),kind:g('kind'),plan:g('plan'),users:parseInt(g('users'),10),name:g('name'),company:g('company'),phone:g('phone').replace(/[\\s()-]/g,''),email:g('email'),note:g('note'),lang:en()?'en':'ar',consent:f.elements.consent.checked,hp:g('hp')};
+ var bad=null;
+ if(!(d.users>=1&&d.users<=5000))bad=['users',t('أدخل عدد مستخدمين بين 1 و5000.','Enter a number of users between 1 and 5000.')];
+ else if(d.name.length<2)bad=['name',t('اكتب اسمك.','Enter your name.')];
+ else if(d.company.length<2)bad=['company',t('اكتب اسم المنشأة.','Enter the company name.')];
+ else if(!/^\\+?[0-9]{8,15}$/.test(d.phone))bad=['phone',t('رقم الجوال غير صحيح.','The mobile number is not valid.')];
+ else if(d.email&&!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(d.email))bad=['email',t('البريد غير صحيح.','The email is not valid.')];
+ else if(!d.consent)bad=['consent',t('يلزم الموافقة على حفظ البيانات.','Please agree to storing the details.')];
+ if(bad){say(bad[1],'err');f.elements[bad[0]].focus();return}
+ var b=f.querySelector('button[type=submit]');b.disabled=true;say(t('جارٍ الإرسال…','Sending…'),'');
+ var c=new AbortController(),to=setTimeout(function(){c.abort()},12000);
+ fetch(URL_,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p:d}),signal:c.signal})
+ .then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})})
+ .then(function(x){clearTimeout(to);b.disabled=false;
+  if(x.s===200&&x.j&&x.j.ok){say(t('وصل طلبك. رقم الطلب: ','Request received. Reference: ')+(x.j.ref||'-')+t('. سنتواصل معك بعد مراجعته.','. We will contact you after reviewing it.'),'ok');f.reset();pay();return}
+  fallback(d,x.j&&x.j.code==='P0001'?x.j.message:'');})
+ .catch(function(){clearTimeout(to);b.disabled=false;fallback(d,'')});
+});
+})();
+</script>""" % (API_URL, API_KEY)
+
+obody = ('<section class="tint"><div class="w">' + form + '</div></section>'
+ + sec("ماذا يحدث بعد الإرسال","What happens next", steps([("نستلم الطلب","We receive it","يظهر لدينا للمراجعة.","It appears for our review."),("نراجعه","We review it","قد نتصل بك لتوضيح الاحتياج.","We may contact you to clarify your needs."),("ديمو أو متابعة","Demo or follow-up","للديمو نرسل لك رابطًا ببيانات تجريبية. وللاشتراك نتفق معك على التفاصيل.","For a demo we send you a link with sample data. For a subscription we agree the details with you.")]), cls="alt")
+ + ORDER_JS)
+page('order','اطلب / اشترك','Order','اختر المنتج والباقة وأرسل طلبك. لا دفع الآن.','Choose a product and plan and send your request. No payment now.', obody, ("help","مركز المساعدة","Help centre"), "اطلب عرضًا تجريبيًا أو سجّل رغبتك في الاشتراك في مُحكَم ACC أو HR.")
+
+# ----- مركز المساعدة (الإجابات من دليل البرنامجين وأسئلتهما الداخلية) -----
+HELP = [
+("البداية والدخول","Getting started and sign-in",[
+ ("كيف أجرّب البرنامج؟","How do I try the software?","أرسل طلب ديمو من صفحة «اطلب / اشترك». الديمو ببيانات تجريبية، فلا تُدخل فيه بيانات حقيقية.","Send a demo request from the Order page. The demo uses sample data, so do not enter real data."),
+ ("كيف أدخل إلى شركتي؟","How do I sign in to my company?","اكتب رمز الشركة ثم اسم المستخدم وكلمة المرور. إن لم تعرف الرمز فاسأل مدير النظام في شركتك.","Enter the company code, then your username and password. If you do not know the code, ask your system administrator."),
+ ("نسيت كلمة المرور","I forgot my password","اطلب من مالك الحساب أو مدير النظام في شركتك إعادة تعيينها.","Ask your account owner or system administrator to reset it."),
+ ("ما شروط كلمة المرور؟","What are the password rules?","ثمانية أحرف فأكثر، وتجمع بين حروف وأرقام.","At least eight characters, with both letters and numbers."),
+ ("كيف أثبّته على جوالي؟","How do I install it on my phone?","افتح البرنامج في متصفح الجوال ثم اختر «إضافة إلى الشاشة الرئيسية» أو زر «تثبيت التطبيق».","Open it in your phone browser, then choose Add to Home Screen or the Install app button."),
+ ("كيف أغيّر اللغة؟","How do I change the language?","من زر English / العربية أعلى الشاشة.","Use the English / العربية button at the top of the screen.")]),
+("مُحكَم ACC: خطواتك الأولى","Mohkam ACC: first steps",[
+ ("من أين أبدأ؟","Where do I start?","بالترتيب: أضف الكيانات (الشركات)، ثم ابنِ دليل الحسابات من قالب أو من Excel، ثم اربط الحسابات الأساسية، ثم حدّد سياسة الاعتماد والمرفقات، ثم أنشئ المستخدمين، ثم أدخل الأرصدة الافتتاحية.","In order: add your entities, build the chart of accounts from a template or Excel, map the core accounts, set the approval and attachment policy, create users, then enter opening balances."),
+ ("لماذا لا تصدر الفاتورة؟","Why can I not issue an invoice?","تأكد من ربط الحسابات الأساسية (العملاء والنقدية وضريبة القيمة المضافة وغيرها). بدونها لا تُصدر الفواتير.","Check that the core accounts (receivables, cash, VAT and others) are mapped. Invoices cannot be issued without them."),
+ ("كيف أصحح قيدًا مرحّلًا؟","How do I correct a posted entry?","المرحَّل لا يُعدَّل: اعكسه بقيد عكسي أو أصدر إشعارًا دائنًا، ثم سجّل الصحيح.","A posted entry is not edited: reverse it or issue a credit note, then record the correct one."),
+ ("ما خطوات الإقفال الشهري؟","What are the month-end steps?","استكمل المرفقات الناقصة، ثم المطابقة البنكية، ثم الإهلاك، ثم عالج استثناءات الضوابط، ثم تأكد من توازن ميزان المراجعة، ثم أغلق الفترة.","Complete missing attachments, reconcile the bank, run depreciation, handle control exceptions, confirm the trial balance balances, then close the period.")]),
+("مُحكَم HR: أكثر الأسئلة","Mohkam HR: common questions",[
+ ("كيف أضيف موظفين دفعة واحدة؟","How do I add many employees at once?","من «الاستيراد والتصدير» نزّل القالب واملأه ثم ارفعه. تظهر الأخطاء قبل الحفظ لتصححها.","From Import and export, download the template, fill it and upload it. Errors are shown before saving."),
+ ("كيف أصدر مسير الرواتب؟","How do I run payroll?","من «مسير الرواتب» أنشئ قيود الشهر من الحضور والسلف، وراجع التنبيهات، ثم «اعتماد الصرف». بعد الاعتماد يُقفل السجل.","In Payroll run, create the month's entries from attendance and loans, review the alerts, then approve. The record is locked after approval."),
+ ("لماذا رُفض طلب الإجازة تلقائيًا؟","Why was a leave request rejected automatically?","لأنه تداخل مع إجازة أخرى أو تجاوز الرصيد. تظهر رسالة بالسبب؛ عدّل التواريخ وأعد التقديم.","It overlaps another leave or exceeds the balance. The message gives the reason; change the dates and resubmit."),
+ ("لا أرى وحدة معينة","I cannot see a module","صلاحيتك أو باقة شركتك لا تشملها؛ اسأل مالك الحساب.","Your role or your company's plan does not include it; ask the account owner.")]),
+("بياناتك والدعم","Your data and support",[
+ ("كيف آخذ نسخة من بياناتي؟","How do I take a copy of my data?","في HR نزّل نسخة كاملة من «النسخ الاحتياطي»، واحتفظ بها دوريًا.","In HR, download a full copy from Backup and keep it regularly."),
+ ("الصفحة لا تعمل أو بطيئة","The page is slow or not working","حدّث الصفحة (Ctrl+Shift+R) وتأكد من الاتصال. إن استمرت المشكلة راسلنا بلقطة شاشة دون كلمات مرور أو بيانات موظفين.","Refresh the page (Ctrl+Shift+R) and check your connection. If it continues, send us a screenshot without passwords or employee data."),
+ ("كيف أتواصل مع الدعم؟","How do I contact support?","البريد support@mohkamerp.com أو واتساب +966 55 022 1850. لا ترسل كلمة المرور أبدًا.","Email support@mohkamerp.com or WhatsApp +966 55 022 1850. Never send your password."),
+ ("كم السعر؟ وكيف أدفع؟","What is the price and how do I pay?","الأسعار لم تُعلن بعد، ولا يوجد دفع إلكتروني حاليًا. سجّل رغبتك من صفحة «اطلب / اشترك».","Prices are not announced yet and there is no online payment at present. Register your interest on the Order page.")]),
+]
+hb = ('<section class="tint"><div class="w"><label for="hq" class="hql">' + bi("ابحث في المساعدة","Search help") + '</label><input id="hq" class="hq" type="search" autocomplete="off">'
+ + '<p id="hnone" class="note" hidden>' + bi('لا توجد نتيجة. راسلنا على support@mohkamerp.com.','No result. Write to support@mohkamerp.com.') + '</p>'
+ + ''.join(f'<div class="hcat"><h2>{bi(a,e)}</h2>' + ''.join(f'<details class="qa"><summary>{bi(qa,qe)}</summary><p>{bi(aa,ae)}</p></details>' for qa,qe,aa,ae in items) + '</div>' for a,e,items in HELP)
+ + '</div></section>'
+ + """<script>(function(){var i=document.getElementById('hq'),n=document.getElementById('hnone');
+function norm(s){return s.toLowerCase().replace(/[\\u064B-\\u0652]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')}
+i.addEventListener('input',function(){var q=norm(i.value.trim()),hits=0;document.querySelectorAll('.hcat').forEach(function(c){var k=0;c.querySelectorAll('details').forEach(function(d){var ok=!q||norm(d.textContent).indexOf(q)>-1;d.hidden=!ok;if(ok){k++;hits++}});c.hidden=!k});n.hidden=hits>0});})();</script>""")
+page('help','مركز المساعدة','Help centre','إجابات سريعة قبل أن تحتاج الدعم.','Quick answers before you need support.', hb, ("order","اطلب / اشترك","Order"), "مركز مساعدة مُحكَم: الدخول، خطوات ACC وHR الأولى، البيانات والدعم.")
+
+# ----- تجربة الدفع: بيئة Paddle التجريبية فقط (غير مربوطة بالقائمة، noindex) -----
+pb = ('<section class="tint"><div class="w"><div class="note">' + bi("صفحة اختبار داخلية. تعمل مع بيئة Paddle التجريبية فقط، ولا يُحصَّل أي مال. لا تُدخل بيانات بطاقة حقيقية.","Internal test page. Works with the Paddle sandbox only; no money is charged. Do not enter a real card.") + '</div>'
+ + '<form class="form order" id="payForm">' + field("p-token","رمز العميل التجريبي (يبدأ بـ test_)","Sandbox client-side token (starts with test_)",'<input id="p-token" dir="ltr" autocomplete="off">')
+ + field("p-price","معرّف سعر تجريبي (يبدأ بـ pri_)","Sandbox price ID (starts with pri_)",'<input id="p-price" dir="ltr" autocomplete="off">')
+ + f'<button class="btn t" type="submit">{bi("افتح الدفع التجريبي","Open test checkout")}</button><div id="payMsg" class="msg" role="status"></div></form></div></section>'
+ + """<script>(function(){var f=document.getElementById('payForm'),m=document.getElementById('payMsg'),ready=false;
+f.addEventListener('submit',function(e){e.preventDefault();var t=document.getElementById('p-token').value.trim(),p=document.getElementById('p-price').value.trim();
+if(t.indexOf('test_')!==0||p.indexOf('pri_')!==0){m.className='msg err';m.textContent='test_ / pri_';return}
+function go(){if(!ready){Paddle.Environment.set('sandbox');Paddle.Initialize({token:t});ready=true}Paddle.Checkout.open({items:[{priceId:p,quantity:1}]})}
+if(window.Paddle)return go();var s=document.createElement('script');s.src='https://cdn.paddle.com/paddle/v2/paddle.js';s.onload=go;s.onerror=function(){m.className='msg err';m.textContent='paddle.js'};document.head.appendChild(s)});})();</script>""")
+page('pay-test','تجربة الدفع','Payment test','وضع تجريبي فقط.','Test mode only.', pb, ("order","اطلب / اشترك","Order"), "صفحة اختبار داخلية لبيئة الدفع التجريبية.")
+_h = open(f'{OUT}/pay-test.html', encoding='utf-8').read()
+open(f'{OUT}/pay-test.html', 'w', encoding='utf-8').write(_h.replace('</head>', '<meta name="robots" content="noindex"></head>', 1))
