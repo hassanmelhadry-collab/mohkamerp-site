@@ -9,9 +9,9 @@ PSTAT=("نسخة تجريبية متاحة للعرض ببيانات وهمية.
 # ----- صفحة تواصل معنا -----
 cards=''.join(f'<div class="card"><h3>{bi(a,e)}</h3><p><b>{mail(k)}</b></p><p>{bi(d,f)}</p></div>' for k,a,e,d,f in MAILS)
 cards+=f'<div class="card"><h3>{bi("واتساب","WhatsApp")}</h3><p><b><a href="{WA}">+966 55 022 1850</a></b></p><p>{bi("أسرع طريق لطلب عرض أو سؤال سريع.","The quickest way to ask for a demo or a quick question.")}</p></div>'
-form=('<form class="form" onsubmit="return wa(this)"><input name="n" required placeholder="الاسم / Name"><input name="c" required placeholder="الشركة / Company">'
- '<select name="p"><option>مُحكَم ACC للمحاسبة</option><option>مُحكَم HR للموارد البشرية</option><option>الاثنان / Both</option></select>'
- '<textarea name="m" rows="3" placeholder="رسالتك / Your message"></textarea>'
+form=('<form class="form" onsubmit="return wa(this)"><input name="n" required placeholder="الاسم / Name" aria-label="الاسم / Name"><input name="c" required placeholder="الشركة / Company" aria-label="الشركة / Company">'
+ '<select name="p" aria-label="المنتج / Product"><option>مُحكَم ACC للمحاسبة</option><option>مُحكَم HR للموارد البشرية</option><option>الاثنان / Both</option></select>'
+ '<textarea name="m" rows="3" placeholder="رسالتك / Your message" aria-label="رسالتك / Your message"></textarea>'
  '<button class="btn t" style="margin:0;border:0;cursor:pointer;font-family:inherit;font-size:17px" type="submit"><span class="ar">أرسل عبر واتساب</span><span class="en">Send via WhatsApp</span></button></form>')
 prod=''.join(f'<div class="card"><h3><a href="{s}.html">{bi(a,e)}</a></h3><p>{bi(*PSTAT)}</p><p><a class="btn" href="{s}.html" style="margin:0">{bi("تعرّف على المنتج","See the product")} ←</a></p></div>' for s,a,e in (("acc","مُحكَم ACC للمحاسبة","Mohkam ACC – Accounting"),("hr","مُحكَم HR للموارد البشرية","Mohkam HR – Human Resources")))
 cbody=(sec("العناوين الرسمية","Official addresses",'<div class="grid">'+cards+'</div>',lead=("اختر العنوان الأنسب لطلبك ليصل لمن يتابعه.","Pick the address that fits your request so it reaches the right person."),cls="tint")
@@ -26,7 +26,7 @@ b404=('<section><div class="w" style="text-align:center;padding:50px 0">'+f'<h2 
 page('404','الصفحة غير موجودة','Page not found','تحقق من الرابط أو ابدأ من الرئيسية.','Check the link or start from Home.',b404,("index","العودة للرئيسية","Back to Home"),"الصفحة غير موجودة.")
 
 # ----- معالجة كل الصفحات -----
-import json
+import json, base64
 FOOTC=('<div><h4><span class="ar">تواصل</span><span class="en">Contact</span></h4>'
  +''.join(f'<a href="mailto:{k}@mohkamerp.com">{bi(a,e)}: {k}@mohkamerp.com</a>' for k,a,e,d,f in MAILS)
  +f'<a href="{WA}">WhatsApp +966 55 022 1850</a>'
@@ -59,7 +59,10 @@ try:
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         b=pw.chromium.launch(); pg=b.new_page(viewport={'width':192,'height':192}); pg.set_content(f'<body style="margin:0;background:transparent">{LOGO.replace("<svg ","<svg width=192 height=192 ")}</body>'); pg.screenshot(path=f'{OUT}/favicon-192.png',omit_background=True)
-        pg=b.new_page(viewport={'width':1200,'height':630}); pg.set_content('<body style="margin:0;width:1200px;height:630px;background:linear-gradient(135deg,#0C2530,#0B3B4A);display:flex;align-items:center;justify-content:center;gap:48px;font-family:Carlito,Arial,sans-serif;color:#fff">'+LOGO.replace("<svg ","<svg width=300 height=300 ")+'<div><div style="font-size:120px;font-weight:700;letter-spacing:2px">Mohkam</div><div style="font-size:42px;color:#14B8A6;margin-top:8px">Easy Management, Precise Decision</div><div style="font-size:30px;color:#cfe3e8;margin-top:22px">Cloud accounting (ACC) and HR</div></div></body>'); pg.screenshot(path=f'{OUT}/og-image.png'); b.close()
+        pg=b.new_page(viewport={'width':1200,'height':630})
+        faces=''.join(f"@font-face{{font-family:Tj;font-weight:{w};src:url(data:font/woff2;base64,{base64.b64encode(open(f'fonts/tajawal-{c}-{w}-normal.woff2','rb').read()).decode()}) format('woff2');unicode-range:{r}}}" for w in (500,800) for c,r in (('arabic','U+0600-06FF'),('latin','U+0000-00FF')))
+        pg.set_content('<style>'+faces+'</style><body dir="rtl" style="margin:0;width:1200px;height:630px;background:linear-gradient(225deg,#0C2530,#0B3B4A);display:flex;align-items:center;justify-content:center;gap:64px;font-family:Tj;color:#fff">'+LOGO.replace("<svg ","<svg width=300 height=300 ")+'<div><div style="font-size:150px;font-weight:800;line-height:1.15">مُحكَم</div><div style="font-size:52px;font-weight:800;color:#14B8A6;margin-top:10px">إدارة سهلة.. وقرار محكم</div><div style="font-size:34px;font-weight:500;color:#cfe3e8;margin-top:26px">برنامج المحاسبة والموارد البشرية</div></div></body>')
+        pg.evaluate('document.fonts.ready'); pg.wait_for_timeout(500); pg.screenshot(path=f'{OUT}/og-image.png'); b.close()
 except Exception as ex: print('IMG FAIL',ex)
 os.makedirs(f'{OUT}/.well-known',exist_ok=True)
 open(f'{OUT}/.well-known/security.txt','w').write('Contact: mailto:info@mohkamerp.com\nExpires: 2027-12-07T00:00:00.000Z\nPreferred-Languages: ar, en\nCanonical: https://mohkamerp.com/.well-known/security.txt\n')

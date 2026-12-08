@@ -4,11 +4,11 @@
 - المستودع الجديد للموقع: `hassanmelhadry-collab/mohkamerp-site` (عام)؛ الموقع في جذره والمصدر في `_source/`. `BASE=https://mohkamerp.com/`.
 - البناء والنشر من `_source/`: `python3 src/build.py v5 out && python3 tools/check.py "$PWD/out" /tmp/shots && cp -r out/* .. && git add .. && git commit && git push origin main` (لا يُحذف `../CNAME`).
 - Pages: من `main` / الجذر، الدومين `mohkamerp.com`، والدومين موثّق في إعدادات الحساب. لا دومين على مستودع الحساب، ولم يُمس ACC ولا HR.
-- DNS في Namecheap: 4 سجلات A و4 AAAA وCNAME لـwww وTXT للتوثيق. حُذف سجلا صفحة الانتظار (انظر `claude/dns-before-mohkamerp-2026-12-06.md` للتراجع). SPF البريد لم يُمس.
+- DNS في Namecheap: 4 سجلات A و4 AAAA وCNAME لـwww وTXT للتوثيق. حُذف سجلا صفحة الانتظار (السجلات السابقة في القسم التالي). SPF البريد لم يُمس.
 - الفحص (6/12): `http://mohkamerp.com` يعمل (الرئيسية، hr، terms وprivacy وsitemap وrobots = 200، و_source = 404)؛ روابط ACC وHR على github.io تفتح، وassetlinks = 200. الفحص المحلي 38 صفحة بلا مشاكل.
 - **اكتمل (6/12 نحو 01:05):** الشهادة صدرت وEnforce HTTPS مفعّل؛ http وwww يتحولان إلى https://mohkamerp.com؛ 38 صفحة وملفاتها = 200 و_source = 404؛ روابط ACC وHR وassetlinks = 200.
 - صفحات `/mohkam/` القديمة (38) صارت تحويلًا (مستودع الحساب، الإيداع d32af96). للرجوع: `git revert d32af96` هناك.
-- Netlify: تحويله المنشور يشير للرابط القديم فيصل للدومين بقفزتين. ملفات `_source/netlify-redirect/` محدثة هنا ولم تُرفع إلى Netlify.
+- Netlify: رُفع التحويل المباشر 6/12 23:22 من `_source/netlify-redirect/`.
 
 ## سجلات Namecheap قبل التعديل (للتراجع فقط؛ من المالك 7/12)
 - CNAME لـ`www` إلى `parkingpage.namecheap.com.` (TTL 30 دقيقة).
@@ -19,7 +19,7 @@
 
 ## البريد الرسمي والصفحات الرسمية (7/12، من المالك)
 - العناوين: support@mohkamerp.com (الدعم)، sales@mohkamerp.com (المبيعات والعروض)، info@mohkamerp.com (استفسارات عامة وقانونية وثغرات). لم يُجرَّب إرسال فعلي من هنا؛ التأكد من إعدادات Namecheap لم يتم بعد.
-- المصدر: `src/official.py` (يُنفَّذ من build.py): صفحة تواصل، تذييل بالبريد والواتساب وحالة المنتجين، 404 (noindex وخارج sitemap)، favicon وog-image (صورة إنجليزية فقط لعدم توفر خط عربي هنا)، JSON-LD لـOrganization في الرئيسية، ملاحظات الدعم والمبيعات والأمان، و`.well-known/security.txt` (ينتهي 2027-12-07 فيُجدَّد قبله).
+- المصدر: `src/official.py` (يُنفَّذ من build.py): صفحة تواصل، تذييل بالبريد والواتساب وحالة المنتجين، 404 (noindex وخارج sitemap)، favicon وog-image (صارت عربية 8/12 بخط Tajawal من `fonts/` برخصة OFL)، JSON-LD لـOrganization في الرئيسية، ملاحظات الدعم والمبيعات والأمان، و`.well-known/security.txt` (ينتهي 2027-12-07 فيُجدَّد قبله).
 - `_config.yml` فيه `include: [".well-known"]` ليُنشر المجلد على Pages. النسخ للجذر بـ `cp -r out/. ..` (النقطة مهمة) ولا يُنشر `_source/out` (في .gitignore).
 - الشروط والخصوصية: مسودة، وفيهما info@ للأمور القانونية.
 
@@ -59,3 +59,8 @@
 - مراجعة محامٍ للشروط والخصوصية.
 - البريد الرسمي، Google Search Console (إضافة mohkamerp.com وإرسال sitemap.xml) بانتظار المالك.
 - `.nojekyll` غير مضاف عمدًا (إضافته تنشر `_source`).
+
+## 8/12
+- صورة المشاركة بالعربية، وتباين الأزرار والرابط الحالي وزر واتساب وأرقام الشريط (WCAG AA)، وأسماء وصول لحقول نموذج التواصل.
+- فحص axe (390 و1280، عربي وإنجليزي): بقي سطر العبارة تحت الشعار فقط (4.45 مقابل 4.5) ولم يُغيَّر لأنه جزء من الشعار. رأس الجوال 110px.
+- صورة HR للجوال لم تُحدَّث: مسير الرواتب في ديمو HR (35cba9d) يبتر المبالغ على 360 و390 و430. تُلتقط بعد إصلاح البرنامج.

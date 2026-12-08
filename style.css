@@ -121,3 +121,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .shot{margin:0 0 22px;border-radius:16px;overflow:hidden;border:1px solid #cfe5e7;background:#0b1020;box-shadow:0 14px 36px rgba(11,59,74,.16)}
 .shot img{display:block;width:100%;height:auto}.shot figcaption{padding:8px 14px;font-size:14px;color:var(--mu);background:#f6fbfb}
 .shot.m{max-width:300px}footer .legal a{display:inline;margin-inline-end:14px;text-decoration:underline}
+
+/* تباين الألوان (WCAG AA) 8/12 */
+nav a.cur,.btn.t{color:var(--n2)}
+.wa{color:var(--n2)}
+.stats b{color:#FFDF9A}
