@@ -83,20 +83,20 @@ for prod,group in (("acc",ACC_M),("hr",HR_M)):
     for slug,ta,te,s,la,le,items,gaps in group:
         tl='<div class="tl">'+''.join(f'<div class="it {k}" style="animation-delay:{j*60}ms"><b>{bi(a,e)}</b> {st(k)}<p>{bi(d,f)}</p></div>' for j,(k,a,e,d,f) in enumerate(items))+'</div>'
         gp=''.join(f'<li>{bi(a,e)}</li>' for a,e in gaps)
-        gapbox=f'<div class="gap"><b>{bi("ما لا نقوله إلا بصدق","What we say plainly")}</b><ul style="padding-inline-start:20px">{gp}</ul></div>' if gaps else ''
+        gapbox=f'<div class="gap"><b>{bi("ما يجب أن تعرفه","What you should know")}</b><ul style="padding-inline-start:20px">{gp}</ul></div>' if gaps else ''
         rel=''.join(f'<li><a href="{x[0]}.html">{bi(x[1],x[2])}</a></li>' for x in group if x[0]!=slug)
         rail=f'<aside class="rail"><h4>{bi("حالة الوحدة","Module status")}</h4><div class="big">{st(s)}</div><h4>{bi("المنتج","Product")}</h4><div class="big" style="font-size:18px"><a href="{prod}.html">{bi(pa,pe)}</a></div><h4>{bi("وحدات أخرى","Other modules")}</h4><ul>{rel}</ul></aside>'
         ill=f'<div class="illus">{MOCK_ACC if prod=="acc" else MOCK_HR}<p style="font-size:14px;color:var(--mu);margin:10px 0 26px">{bi("رسم توضيحي وليس لقطة من البرنامج.","An illustration, not a screenshot of the product.")}</p></div>'
         if prod=="hr": ill = SHOT_P if slug=="hr-payroll" else SHOT_D
-        if prod=="acc" and slug in ("acc-invoices","acc-reports","acc-tax","acc-multi"): ill = {"acc-invoices":SHOT_AI,"acc-reports":SHOT_AR,"acc-tax":SHOT_AT,"acc-multi":SHOT_AM}[slug]
+        if prod=="acc" and slug in ("acc-invoices","acc-reports","acc-tax","acc-multi","acc-integration"): ill = {"acc-invoices":SHOT_AI,"acc-reports":SHOT_AR,"acc-tax":SHOT_AT,"acc-multi":SHOT_AM,"acc-integration":SHOT_AN}[slug]
         body=(f'<div class="mod">{rail}<div><p class="lead" style="margin-top:0">{bi(la,le)}</p>{ill}<h2 style="font-size:26px">{bi("ما يقدمه فعلًا","What it does today")}</h2>{tl}{gapbox}'
               +note("هذه الحالات من مراجعة الكود واختبارات آلية وتجربة محدودة، وتُعاد مراجعتها قبل أي إطلاق تجاري. المخرجات النظامية والمحاسبية تساعد المستخدم، وهو المسؤول عن مراجعتها.","These statuses come from code review, automated tests and limited use, and are re-checked before any commercial launch. Statutory and accounting outputs assist the user, who remains responsible for reviewing them.")+'</div></div>')
-        page(slug,ta,te,la,le,body,("modules","كل الوحدات","All modules"),f"{ta} في {pa}: ما يعمل اليوم وحالته بصدق.")
+        page(slug,ta,te,la,le,body,("modules","كل الوحدات","All modules"),f"{ta} في {pa}: ما يعمل اليوم وحالته الفعلية.")
 mi=''
 for prod,mk,group in (("acc","A",ACC_M),("hr","H",HR_M)):
     pa,pe=PN[prod]
     mi+=f'<section class="{"alt" if prod=="hr" else ""}"><div class="w"><div class="grpt"><span class="ic">{mk}</span><h3>{bi(pa,pe)}</h3></div><div class="mgrid">'+''.join(f'<a class="mc" href="{x[0]}.html"><h3>{bi(x[1],x[2])}</h3><p>{bi(x[4],x[5])}</p>{st(x[3])}</a>' for x in group)+'</div></div></section>'
-page('modules','الوحدات','Modules','صفحة لكل وحدة، بحالتها الصادقة وما لم يكتمل.','A page for every module, with its honest status and what is not finished.',mi,("features","جدول الميزات الكامل","Full feature table"),"وحدات مُحكَم ACC وHR بحالة كل منها.")
+page('modules','الوحدات','Modules','صفحة لكل وحدة، بحالتها الفعلية وما لم يكتمل.','A page for every module, with its actual status and what is not finished.',mi,("features","جدول الميزات الكامل","Full feature table"),"وحدات مُحكَم ACC وHR بحالة كل منها.")
 def case(ta,te,sa,se,pa,pe,ua,ue):
     return f'<div class="case"><span class="tagc">{bi("سيناريو توضيحي","Illustrative scenario")}</span><h3>{bi(ta,te)}</h3><div class="cols3"><div><b>{bi("الموقف","Situation")}</b>{bi(sa,se)}</div><div><b>{bi("ما يخدمه في مُحكَم","What helps in Mohkam")}</b>{bi(pa,pe)}</div><div><b>{bi("ما نحرص على قوله","What we are careful to say")}</b>{bi(ua,ue)}</div></div></div>'
 cs=case("شركة مقاولات متوسطة","A mid-sized contracting company","عشرات الموظفين، ورواتب وبدلات تتغير كل شهر، وتُحسب في جداول.","Dozens of staff, pay and allowances that change monthly, calculated in spreadsheets.","الرواتب والبدلات والخصومات تُحسب لحظيًا مع قسيمة راتب، وملف حماية الأجور جاهز للرفع بفحص آيبان.","Pay, allowances and deductions are computed instantly with a payslip, and a Wage Protection file is ready to upload with IBAN checks.","الرفع إلى المنصة يتم يدويًا من الملف، فلا ربط مباشر بالمنصات الحكومية.","The upload to the platform is manual from the file; there is no direct government link.")
