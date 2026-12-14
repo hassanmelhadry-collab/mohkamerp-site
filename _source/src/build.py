@@ -39,6 +39,13 @@ def write(slug, h):
     h = h.replace('</head>', f'<link rel="canonical" href="{url}"><meta property="og:url" content="{url}"></head>', 1)
     links = f'<p class="legal" style="margin-top:8px"><a href="terms.html">{bi("الشروط (مسودة)","Terms (draft)")}</a><a href="privacy.html">{bi("الخصوصية (مسودة)","Privacy (draft)")}</a><a href="refund.html">{bi("الاسترداد (مسودة)","Refunds (draft)")}</a><a href="demo-terms.html">{bi("شروط التجربة (مسودة)","Demo terms (draft)")}</a><a href="acceptable-use.html">{bi("الاستخدام المقبول (مسودة)","Acceptable use (draft)")}</a><a href="dpa.html">{bi("معالجة البيانات (مسودة)","Data processing (draft)")}</a></p></div></footer>'
     h = h.replace('</div></footer>', links, 1)
+    if slug=='about':
+        f = 'https://commons.wikimedia.org/wiki/File:Riyadh_Skyline.jpg'; lic = 'https://creativecommons.org/licenses/by-sa/4.0/'
+        cr = f'<a href="{f}" rel="noopener">B.alotaby</a>، <a href="{lic}" rel="license noopener">CC BY-SA 4.0</a>'
+        fig = ('<section><div class="w"><figure class="shot"><img loading="lazy" src="riyadh.jpg" width="1600" height="738" alt="أفق الرياض" data-alt-ar="أفق الرياض" data-alt-en="Riyadh skyline">'
+               f'<figcaption>{bi("أفق الرياض — تصوير "+cr+"، عبر ويكيميديا كومنز (مقصوصة ومصغّرة)", "Riyadh skyline — photo by "+cr.replace("،",",")+", via Wikimedia Commons (cropped and resized)")}</figcaption></figure></div></section>')
+        assert '</main>' in h
+        h = h.replace('</main>', fig + '</main>', 1)
     open(f'{OUT}/{slug}.html','w',encoding='utf-8').write(h)
 BASE='https://mohkamerp.com/'
 def shot(n, a, e, cls=''):
