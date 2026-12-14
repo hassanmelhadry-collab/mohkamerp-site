@@ -268,6 +268,7 @@ write('index', chrome(h,'index'))
 # ===== الأصول =====
 import shutil
 for f in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','shots','*.jpg')): shutil.copy(f, OUT)
+for f in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','media','*')): shutil.copy(f, OUT)
 CSS=open(f'{SRC}/style.css',encoding='utf-8').read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'extra.css'),encoding='utf-8').read()
 open(f'{OUT}/style.css','w',encoding='utf-8').write(CSS)
 js=open(f'{SRC}/app.js',encoding='utf-8').read()

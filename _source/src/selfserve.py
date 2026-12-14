@@ -131,6 +131,10 @@ function norm(s){return s.toLowerCase().replace(/[\\u064B-\\u0652]/g,'').replace
 i.addEventListener('input',function(){var q=norm(i.value.trim()),hits=0;document.querySelectorAll('.hcat').forEach(function(c){var k=0;c.querySelectorAll('details').forEach(function(d){var ok=!q||norm(d.textContent).indexOf(q)>-1;d.hidden=!ok;if(ok){k++;hits++}});c.hidden=!k});n.hidden=hits>0});
 function jump(){var d=location.hash&&document.getElementById(location.hash.slice(1));if(d&&d.tagName==='DETAILS'){d.open=true;d.scrollIntoView({block:'center'})}}
 addEventListener('hashchange',jump);jump();})();</script>""")
+def vid(n, a, e):
+    one = lambda l, t: f'<span class="{l}"><video controls preload="none" playsinline poster="{n}-{l}.jpg" aria-label="{t}" style="width:100%;border-radius:12px"><source src="{n}-{l}.mp4" type="video/mp4"></video></span>'
+    return f'<div class="card"><h3>{bi(a,e)}</h3>{one("ar",a)}{one("en",e)}</div>'
+hb = sec('فيديوهات قصيرة','Short videos', grid([vid('intro','تعريف بمُحكَم','Introducing Mohkam'), vid('order','كيف تطلب عرضًا تجريبيًا','How to request a demo')]), ('من دون صوت، ولقطات البرنامج ببيانات تجريبية.','No sound. Product screenshots use sample data.')) + hb
 page('help','مركز المساعدة','Help centre','إجابات سريعة قبل أن تحتاج الدعم.','Quick answers before you need support.', hb, ("order","اطلب / اشترك","Order"), "مركز مساعدة مُحكَم: الدخول، خطوات ACC وHR الأولى، البيانات والدعم.")
 
 # ----- شكوى أو بلاغ: تُسجَّل في قاعدة ACC (site_complaint_submit)، والبريد بديل عند التعذّر -----
