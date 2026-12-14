@@ -24,7 +24,7 @@ MOCK_ACC = block(V5['index'], '<div class="mock">')
 MOCK_HR = block(V5['index'][V5['index'].index(MOCK_ACC, V5['index'].index('<section class="alt">')) + len(MOCK_ACC):], '<div class="mock">')
 
 NAV = [("index","الرئيسية","Home"),("products","المنتجات","Products"),("features","الميزات","Features"),("integrations","الربط والتوسع","Integrations"),("resources","الموارد","Resources"),("roadmap","خارطة الطريق","Roadmap"),("security","الأمان والثقة","Security"),("plans","الباقات","Plans"),("order","اطلب / اشترك","Order"),("contact","تواصل معنا","Contact")]
-EXTRA = [("help","مركز المساعدة","Help centre"),("complaint","تقديم شكوى","Submit a complaint"),("solutions","الحلول","Solutions"),("about","من نحن","About"),("faq","الأسئلة الشائعة","FAQ"),("modules","الوحدات","Modules"),("cases","سيناريوهات","Scenarios"),("acc","مُحكَم ACC","Mohkam ACC"),("hr","مُحكَم HR","Mohkam HR")]
+EXTRA = [("help","مركز المساعدة","Help centre"),("complaint","تقديم شكوى","Submit a complaint"),("workflow","العمل والاعتمادات","Work and approvals"),("solutions","الحلول","Solutions"),("about","من نحن","About"),("faq","الأسئلة الشائعة","FAQ"),("modules","الوحدات","Modules"),("cases","سيناريوهات","Scenarios"),("acc","مُحكَم ACC","Mohkam ACC"),("hr","مُحكَم HR","Mohkam HR")]
 def nav_html(slug):
     return ''.join(f'<a href="{s}.html" class="{"cur" if s==slug else ""}"' + (' aria-current="page"' if s==slug else '') + f'>{bi(a,e)}</a>' for s,a,e in NAV)
 FOOT = ''.join(f'<a href="{s}.html">{bi(a,e)}</a>' for s,a,e in NAV+EXTRA)
@@ -37,7 +37,7 @@ def chrome(h, slug):
 def write(slug, h):
     url = BASE + ('' if slug=='index' else slug+'.html')
     h = h.replace('</head>', f'<link rel="canonical" href="{url}"><meta property="og:url" content="{url}"></head>', 1)
-    links = f'<p class="legal" style="margin-top:8px"><a href="terms.html">{bi("الشروط (مسودة)","Terms (draft)")}</a><a href="privacy.html">{bi("الخصوصية (مسودة)","Privacy (draft)")}</a></p></div></footer>'
+    links = f'<p class="legal" style="margin-top:8px"><a href="terms.html">{bi("الشروط (مسودة)","Terms (draft)")}</a><a href="privacy.html">{bi("الخصوصية (مسودة)","Privacy (draft)")}</a><a href="refund.html">{bi("الاسترداد (مسودة)","Refunds (draft)")}</a><a href="demo-terms.html">{bi("شروط التجربة (مسودة)","Demo terms (draft)")}</a><a href="acceptable-use.html">{bi("الاستخدام المقبول (مسودة)","Acceptable use (draft)")}</a><a href="dpa.html">{bi("معالجة البيانات (مسودة)","Data processing (draft)")}</a></p></div></footer>'
     h = h.replace('</div></footer>', links, 1)
     open(f'{OUT}/{slug}.html','w',encoding='utf-8').write(h)
 BASE='https://mohkamerp.com/'
@@ -218,7 +218,24 @@ ft+=sec("مُحكَم HR للموارد البشرية","Mohkam HR – Human Res
 ft+='<section class="alt"><div class="w">'+note("هذه الحالات مستخلصة من مراجعة الكود والاختبارات الآلية وتجربة محدودة للنسخة التجريبية، وتُراجَع قبل أي إطلاق تجاري. المخرجات النظامية والمحاسبية (رواتب، تأمينات، ضرائب، نهاية خدمة) مساعدة للمستخدم، وهو مسؤول عن مراجعتها.","These statuses come from code review, automated tests and limited use of the demo, and are re-checked before any commercial launch. Statutory and accounting outputs assist the user, who remains responsible for reviewing them.")+'</div></section>'
 BAND=(f'<section class="tint" id="modlink"><div class="w"><h2>{bi("اعرف كل وحدة على حدة","Explore every module")}</h2><p class="lead">{bi("لكل وحدة في ACC وHR صفحة: ما تفعله وحالتها الصادقة وما لم يكتمل.","A page for each ACC and HR module: what it does, its honest status and what is not finished.")}</p>'
       f'<p><a class="btn d" href="modules.html" style="margin:0">{bi("تصفّح الوحدات","Browse modules")} ←</a> <a class="btn t" href="cases.html">{bi("سيناريوهات توضيحية","Illustrative scenarios")}</a></p></div></section>')
+ft+=sec("العمل والاعتمادات","Work and approvals",'<p><a class="btn t" style="margin:0" href="workflow.html">'+bi("كيف يسير الطلب حتى الاعتماد","How a request reaches approval")+'</a></p>',cls="alt")
 page('features','الميزات','Features','الميزات الحقيقية لكل برنامج بحالتها الصادقة.','The real features of each product, with their honest status.',ft+BAND,("integrations","الربط والتوسع","Integrations"),"ميزات مُحكَم ACC وHR بحالة كل ميزة: متاح أو جزئي أو تصدير ملفات أو مخطط.")
+
+# ===== العمل والاعتمادات: ما ثبت فعلًا، وكل بند بحالته =====
+WF_ACC=[("الطلبات والموافقات","Requests and approvals","ok","تعرّف أنواع الطلبات بنفسك، ثم مراجعة واعتماد يُنشأ معه القيد تلقائيًا، ثم تسجيل الصرف، مع تصدير القائمة.","You define the request types; review and approval create the journal entry automatically, then payment is recorded. The list can be exported."),
+("بوابة المستخدم «بوابتي»","My portal","ok","مدخل الخدمة الذاتية للمستخدم داخل البرنامج.","The user's self-service entry inside the software."),
+("التبديل بين الشركات دون خروج","Switch company without signing out","ok","من الشريط العلوي، حسب الشركات المصرّح بها.","From the top bar, within the companies you are allowed to see."),
+("نموذج طلب للطباعة","Printable request form","ok","لمن يحتاج ورقة موقعة.","For cases that still need a signed paper."),
+("قبول الاتفاقية إلكترونيًا","Electronic acceptance of the agreement","ok","يقبلها ممثل المنشأة المخوّل داخل البرنامج. الصياغة مسودة.","Accepted inside the software by the authorised representative. The wording is a draft.")]
+WF_HR=[("طلبات وموافقات الموظفين","Employee requests and approvals","part","طلبات مثل الإجازة برفض تلقائي عند التداخل أو تجاوز الرصيد. مسار الإجازات ما زال يُستكمل.","Requests such as leave, rejected automatically on overlap or insufficient balance. The leave flow is still being completed."),
+("اعتماد مسير الرواتب","Payroll approval","ok","بعد الاعتماد يُقفل السجل.","The record is locked after approval."),
+("مركز الخطابات","Letters centre","ok","13 نوع خطاب بتنسيق A4 للطباعة.","13 letter types in A4 for printing.")]
+WF_BOTH=[("نقل قيد الرواتب من HR إلى ACC","Payroll entry from HR to ACC","exp","ملف CSV يُصدَّر من HR ويُستورد في ACC، وليس ربطًا مباشرًا.","A CSV file exported from HR and imported into ACC; not a direct link."),
+("دخول واحد للبرنامجين","One sign-in for both products","plan","حاليًا لكل برنامج دخوله المستقل.","Today each product has its own sign-in."),
+("صندوق اعتمادات واحد للبرنامجين","One approvals inbox for both","plan","حاليًا يعتمد كل برنامج طلباته داخله.","Today each product approves its own requests.")]
+wf=sec("الفكرة","The idea",f'<p class="lead" style="margin:0">{bi("هدفنا أن ينجز كل مستخدم عمله حسب صلاحيته بأقل ورق واعتمادات واضحة. هذه الصفحة تبيّن ما يعمل اليوم وما لم يكتمل.","Our aim is that each user does their work within their permissions, with less paper and clear approvals. This page shows what works today and what is not finished.")}</p><div class="legend">'+st("ok")+st("part")+st("exp")+st("plan")+'</div>',cls="tint")
+wf+=sec("مُحكَم ACC","Mohkam ACC",tbl(WF_ACC),cls="alt")+sec("مُحكَم HR","Mohkam HR",tbl(WF_HR),cls="tint")+sec("بين البرنامجين","Between the two products",tbl(WF_BOTH),cls="alt")
+page('workflow','العمل والاعتمادات','Work and approvals','من الطلب إلى الاعتماد، بحالة كل خطوة.','From request to approval, with the status of each step.',wf,("order","اطلب / اشترك","Order"),"الطلبات والاعتمادات في مُحكَم ACC وHR: المتاح والجزئي والمخطط.")
 
 # ===== الربط =====
 def pcard(a,e,k): return f'<div class="card"><p>{bi(a,e)} {st(k)}</p></div>'

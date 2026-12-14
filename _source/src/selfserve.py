@@ -28,7 +28,8 @@ form = ('<form class="form order" id="orderForm" novalidate>'
  + '<div class="note" id="intlNote" hidden>' + INTL_NOTE + '</div>'
  + field("f-phone","رقم الجوال (مع مفتاح الدولة)","Mobile (with country code)",'<input id="f-phone" name="phone" type="tel" required maxlength="20" autocomplete="tel" dir="ltr" placeholder="+9665XXXXXXXX">')
  + field("f-email","البريد الإلكتروني (مطلوب للديمو)","Email (required for a demo)",'<input id="f-email" name="email" type="email" maxlength="120" autocomplete="email" dir="ltr">')
- + field("f-note","ملاحظات (اختياري)","Notes (optional)",'<textarea id="f-note" name="note" rows="3" maxlength="920"></textarea>')
+ + field("f-lang","لغة التواصل","Preferred language",'<select id="f-lang" name="lang"><option value="ar">العربية</option><option value="en">English</option></select>')
+ + field("f-note","ملاحظات (اختياري)","Notes (optional)",'<textarea id="f-note" name="note" rows="3" maxlength="1000"></textarea>')
  + '<div class="hp" aria-hidden="true"><label>Website<input name="hp" tabindex="-1" autocomplete="off"></label></div>'
  + f'<label class="opt consent"><input type="checkbox" name="consent" required> <span>{bi("أوافق على حفظ هذه البيانات للتواصل معي بشأن طلبي، وفق","I agree that these details are stored so I can be contacted about my request, as described in the")} <a href="privacy.html">{bi("سياسة الخصوصية (مسودة)","Privacy policy (draft)")}</a>.</span></label>'
  + f'<button class="btn t" type="submit">{bi("أرسل الطلب","Send request")}</button>'
@@ -45,6 +46,8 @@ var q=new URLSearchParams(location.search);
 var p=q.get('plan');if(p&&f.elements.plan.querySelector('option[value="'+p.replace(/[^a-z]/g,'')+'"]'))f.elements.plan.value=p;
 function pay(){var demo=f.elements.kind.value==='demo';pn.hidden=demo;document.getElementById('demoNote').hidden=!demo;f.elements.email.required=demo}
 f.addEventListener('change',pay);pay();
+function lg(){f.elements.lang.value=en()?'en':'ar'}
+new MutationObserver(lg).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});lg();
 var intl=mkIntl(f.elements.country,f.elements.phone,document.getElementById('intlNote'));
 function say(text,cls){m.className='msg '+cls;m.textContent=text}
 function fallback(d,why){
@@ -58,8 +61,8 @@ function fallback(d,why){
 f.addEventListener('submit',function(ev){
  ev.preventDefault();
  var g=function(n){return (f.elements[n].value||'').trim()};
- var d={product:g('product'),kind:g('kind'),plan:g('plan'),users:parseInt(g('users'),10),name:g('name'),company:g('company'),country:g('country'),phone:mkPhone(g('phone')),email:g('email'),typed:g('note'),lang:en()?'en':'ar',consent:f.elements.consent.checked,hp:g('hp')};
- d.note='[الدولة: '+d.country+']'+(d.typed?' '+d.typed:'');
+ var d={product:g('product'),kind:g('kind'),plan:g('plan'),users:parseInt(g('users'),10),name:g('name'),company:g('company'),country:g('country'),phone:mkPhone(g('phone')),email:g('email'),typed:g('note'),lang:g('lang'),consent:f.elements.consent.checked,hp:g('hp')};
+ d.note=d.typed;
  var bad=null;
  if(!(d.users>=1&&d.users<=5000))bad=['users',t('أدخل عدد مستخدمين بين 1 و5000.','Enter a number of users between 1 and 5000.')];
  else if(d.kind==='demo'&&d.plan==='undecided')bad=['plan',t('اختر الباقة التي تريد تجربتها.','Choose the plan you want to try.')];
@@ -76,7 +79,7 @@ f.addEventListener('submit',function(ev){
  fetch(URL_,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p:send}),signal:c.signal})
  .then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})})
  .then(function(x){clearTimeout(to);b.disabled=false;
-  if(x.s===200&&x.j&&x.j.ok){say(t('وصل طلبك. رقم الطلب: ','Request received. Reference: ')+(x.j.ref||'-')+t('. سنتواصل معك بعد مراجعته.','. We will contact you after reviewing it.'),'ok');f.reset();pay();intl.sync();return}
+  if(x.s===200&&x.j&&x.j.ok){say(t('وصل طلبك. رقم الطلب: ','Request received. Reference: ')+(x.j.ref||'-')+t('. سنتواصل معك بعد مراجعته.','. We will contact you after reviewing it.'),'ok');f.reset();pay();intl.sync();lg();return}
   fallback(d,x.j&&x.j.code==='P0001'&&!en()?x.j.message:'');})
  .catch(function(){clearTimeout(to);b.disabled=false;fallback(d,'')});
 });
@@ -111,7 +114,7 @@ HELP = [
 ("بياناتك والدعم","Your data and support",[
  ("كيف آخذ نسخة من بياناتي؟","How do I take a copy of my data?","في HR نزّل نسخة كاملة من «النسخ الاحتياطي»، واحتفظ بها دوريًا.","In HR, download a full copy from Backup and keep it regularly."),
  ("الصفحة لا تعمل أو بطيئة","The page is slow or not working","حدّث الصفحة (Ctrl+Shift+R) وتأكد من الاتصال. إن استمرت المشكلة راسلنا بلقطة شاشة دون كلمات مرور أو بيانات موظفين.","Refresh the page (Ctrl+Shift+R) and check your connection. If it continues, send us a screenshot without passwords or employee data."),
- ("كيف أقدّم شكوى أو أبلّغ عن مشكلة؟","How do I complain or report a problem?","من صفحة «تقديم شكوى»: تأخذ رقمًا مرجعيًا وترسلها مكتوبة إلى support@mohkamerp.com. لا ترسل كلمة المرور أبدًا.","Use the Submit a complaint page: you get a reference number and send it in writing to support@mohkamerp.com. Never send your password."),
+ ("كيف أقدّم شكوى أو أبلّغ عن مشكلة؟","How do I complain or report a problem?","من صفحة «تقديم شكوى»: تُسجَّل رسالتك وتأخذ رقمًا مرجعيًا. لا ترسل كلمة المرور أبدًا.","Use the Submit a complaint page: your message is recorded and you get a reference number. Never send your password."),
  ("هل أستطيع طلب ديمو ثانٍ؟","Can I request a second demo?","نسخة ديمو واحدة لكل بريد ولكل جوال.","One demo per email address and per mobile number."),
  ("كيف أطلب حذف بياناتي المرسلة من الموقع؟","How do I delete the data I sent from the website?","راسل info@mohkamerp.com من البريد الذي استخدمته، أو اذكر رقم الجوال ورقم الطلب.","Write to info@mohkamerp.com from the email you used, or give the mobile number and request reference."),
  ("كيف ألغي الاشتراك أو أغيّر الباقة؟","How do I cancel or change my plan?","البيع الإلكتروني لم يُفتح بعد. أرسل طلبك كتابةً من صفحة «تقديم شكوى» واختر «اشتراك».","Online sales are not open yet. Send your request in writing from the Submit a complaint page and choose Subscription."),
@@ -144,30 +147,42 @@ page('pay-test','تجربة الدفع','Payment test','وضع تجريبي فق
 _h = open(f'{OUT}/pay-test.html', encoding='utf-8').read()
 open(f'{OUT}/pay-test.html', 'w', encoding='utf-8').write(_h.replace('</head>', '<meta name="robots" content="noindex"></head>', 1))
 
-# ----- شكوى أو بلاغ: رقم مرجعي في المتصفح ورسالة يرسلها العميل (إلى أن تتوفر دالة خادم تسجلها) -----
+# ----- شكوى أو بلاغ: تُسجَّل في قاعدة ACC (site_complaint_submit)، والبريد بديل عند التعذّر -----
+C_URL = API_URL.replace('site_request_submit', 'site_complaint_submit')
 def sel(idn, opts):
-    return f'<select id="{idn}">' + ''.join(opt(v,v,e) for v,e in opts) + '</select>'
+    return f'<select id="{idn}">' + ''.join(opt(v,a,e) for v,a,e in opts) + '</select>'
 cf = ('<form class="form order" id="cForm" novalidate>'
- + '<div class="note">' + bi('جرّب <a href="help.html">مركز المساعدة</a> أولًا. إن لم يحل مشكلتك فاكتبها هنا. <b>لا تصلنا الشكوى حتى ترسل الرسالة بنفسك</b> في الخطوة التالية.','Try the <a href="help.html">help centre</a> first. If it does not solve your problem, write it here. <b>We do not receive the complaint until you send the message yourself</b> in the next step.') + '</div>'
- + field("c-type","النوع","Type", sel("c-type",[("مشكلة فنية","Technical problem"),("شكوى","Complaint"),("اشتراك","Subscription"),("بياناتي","My data"),("أخرى","Other")]))
- + field("c-product","البرنامج","Product", sel("c-product",[("ACC","ACC"),("HR","HR"),("الموقع","Website")]))
+ + '<div class="note">' + bi('جرّب <a href="help.html">مركز المساعدة</a> أولًا. إن لم يحل مشكلتك فاكتبها هنا، وتأخذ رقمًا مرجعيًا.','Try the <a href="help.html">help centre</a> first. If it does not solve your problem, write it here and you get a reference number.') + '</div>'
+ + field("c-type","النوع","Type", sel("c-type",[("مشكلة فنية","مشكلة فنية","Technical problem"),("شكوى","شكوى","Complaint"),("اشتراك","اشتراك","Subscription"),("بياناتي","بياناتي","My data"),("الموقع","مشكلة في الموقع","Website problem"),("أخرى","أخرى","Other")]))
+ + field("c-product","البرنامج","Product", sel("c-product",[("acc","مُحكَم ACC","Mohkam ACC"),("hr","مُحكَم HR","Mohkam HR"),("both","الاثنان أو الموقع","Both, or the website")]))
  + field("c-name","اسمك","Your name",'<input id="c-name" maxlength="80" autocomplete="name">')
  + field("c-email","بريدك","Your email",'<input id="c-email" type="email" maxlength="120" dir="ltr" autocomplete="email">')
- + field("c-code","رمز الشركة (اختياري)","Company code (optional)",'<input id="c-code" maxlength="31" dir="ltr">')
+ + field("c-code","رمز الشركة (اختياري)","Company code (optional)",'<input id="c-code" maxlength="40" dir="ltr">')
  + field("c-text","وصف المشكلة (دون كلمات مرور أو بيانات موظفين)","Describe it (no passwords or employee data)",'<textarea id="c-text" rows="6" maxlength="1500"></textarea>')
- + f'<button class="btn t" type="submit">{bi("أصدر الرقم المرجعي","Get a reference number")}</button><div id="cMsg" class="msg" role="status" aria-live="polite"></div></form>')
-C_JS = """<script>(function(){var f=document.getElementById('cForm'),m=document.getElementById('cMsg');
+ + '<div class="hp" aria-hidden="true"><label>Website<input id="c-hp" tabindex="-1" autocomplete="off"></label></div>'
+ + f'<label class="opt consent"><input type="checkbox" id="c-ok"> <span>{bi("أوافق على حفظ هذه البيانات للرد علي، وفق","I agree that these details are stored so I can be answered, as described in the")} <a href="privacy.html">{bi("سياسة الخصوصية (مسودة)","Privacy policy (draft)")}</a>.</span></label>'
+ + f'<button class="btn t" type="submit">{bi("أرسل","Send")}</button><div id="cMsg" class="msg" role="status" aria-live="polite"></div></form>')
+C_JS = """<script>(function(){var URL_='__URL__',KEY='__KEY__',f=document.getElementById('cForm'),m=document.getElementById('cMsg');
 function en(){return document.documentElement.lang==='en'}
 function t(a,e){return en()?e:a}
 function g(i){return document.getElementById(i).value.trim()}
-function ref(){var d=new Date(),a=new Uint8Array(4),c='ABCDEFGHJKMNPQRSTUVWXYZ23456789',s='';crypto.getRandomValues(a);for(var i=0;i<4;i++)s+=c[a[i]%c.length];return 'C-'+String(d.getFullYear()).slice(2)+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2)+'-'+s}
+function say(x,c){m.className='msg '+c;m.textContent=x}
+function fallback(d,why){
+ say((why?why+' ':'')+t('لم تُسجَّل رسالتك آليًا. أرسلها بالبريد:','Your message was not recorded automatically. Send it by email:'),'err');
+ var body=t('النوع','Type')+': '+d.type+'\\n'+t('البرنامج','Product')+': '+d.product+'\\n'+t('الاسم','Name')+': '+d.name+'\\n'+t('البريد','Email')+': '+d.email+(d.company_code?'\\n'+t('رمز الشركة','Company code')+': '+d.company_code:'')+'\\n\\n'+d.text;
+ var a=document.createElement('a');a.className='btn t';a.href='mailto:support@mohkamerp.com?subject='+encodeURIComponent(d.type)+'&body='+encodeURIComponent(body);a.textContent=t('أرسل بالبريد','Send by email');
+ m.appendChild(document.createElement('br'));m.appendChild(a)}
 f.addEventListener('submit',function(e){e.preventDefault();
- var bad=g('c-name').length<2?['c-name',t('اكتب اسمك.','Enter your name.')]:!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(g('c-email'))?['c-email',t('البريد غير صحيح.','The email is not valid.')]:g('c-text').length<10?['c-text',t('صف المشكلة في عشرة أحرف على الأقل.','Describe the problem in at least ten characters.')]:null;
- if(bad){m.className='msg err';m.textContent=bad[1];document.getElementById(bad[0]).focus();return}
- var lab=function(i){var s=document.getElementById(i);return s.options[s.selectedIndex].textContent};
- var r=ref(),sub='['+r+'] '+lab('c-type')+' - '+lab('c-product'),body=t('الرقم المرجعي','Reference')+': '+r+'\\n'+t('النوع','Type')+': '+lab('c-type')+'\\n'+t('البرنامج','Product')+': '+lab('c-product')+'\\n'+t('الاسم','Name')+': '+g('c-name')+'\\n'+t('البريد','Email')+': '+g('c-email')+(g('c-code')?'\\n'+t('رمز الشركة','Company code')+': '+g('c-code'):'')+'\\n\\n'+g('c-text');
- m.className='msg ok';m.textContent=t('رقمك المرجعي: '+r+' — احتفظ به. بقيت خطوة: أرسل الرسالة.','Your reference: '+r+' — keep it. One step left: send the message.');
- var a=document.createElement('a');a.className='btn t';a.href='mailto:support@mohkamerp.com?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);a.textContent=t('أرسل بالبريد','Send by email');
- var c=document.createElement('button');c.type='button';c.className='btn';c.textContent=t('انسخ نص الرسالة','Copy the message');c.onclick=function(){navigator.clipboard.writeText('support@mohkamerp.com\\n'+sub+'\\n'+body).then(function(){c.textContent=t('نُسخ','Copied')})};
- m.appendChild(document.createElement('br'));m.appendChild(a);m.appendChild(c);});})();</script>"""
+ var d={type:g('c-type'),product:g('c-product'),name:g('c-name'),email:g('c-email'),company_code:g('c-code'),text:g('c-text'),lang:en()?'en':'ar',consent:document.getElementById('c-ok').checked,hp:g('c-hp')};
+ var bad=d.name.length<2?['c-name',t('اكتب اسمك.','Enter your name.')]:!/^[^@\\s]+@[^@\\s]+\\.[A-Za-z]{2,}$/.test(d.email)?['c-email',t('البريد غير صحيح.','The email is not valid.')]:d.text.length<10?['c-text',t('صف المشكلة في عشرة أحرف على الأقل.','Describe the problem in at least ten characters.')]:!d.consent?['c-ok',t('يلزم الموافقة على حفظ البيانات.','Please agree to storing the details.')]:null;
+ if(bad){say(bad[1],'err');document.getElementById(bad[0]).focus();return}
+ var b=f.querySelector('button[type=submit]');b.disabled=true;say(t('جارٍ الإرسال…','Sending…'),'');
+ var c=new AbortController(),to=setTimeout(function(){c.abort()},12000);
+ fetch(URL_,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p:d}),signal:c.signal})
+ .then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})})
+ .then(function(x){clearTimeout(to);b.disabled=false;
+  if(x.s===200&&x.j&&x.j.ok){say(t('سُجّلت رسالتك. رقمك المرجعي: ','Your message is recorded. Reference: ')+(x.j.ref||'-')+t(' — احتفظ به.',' — keep it.'),'ok');f.reset();return}
+  fallback(d,x.j&&x.j.code==='P0001'&&!en()?x.j.message:'')})
+ .catch(function(){clearTimeout(to);b.disabled=false;fallback(d,'')});
+});})();</script>""".replace('__URL__',C_URL).replace('__KEY__',API_KEY)
 page('complaint','تقديم شكوى','Submit a complaint','شكوى مكتوبة برقم مرجعي.','A written complaint with a reference number.', '<section class="tint"><div class="w">'+cf+'</div></section>'+C_JS, ("help","مركز المساعدة","Help centre"), "قدّم شكوى أو بلاغًا مكتوبًا برقم مرجعي إلى مُحكَم.")

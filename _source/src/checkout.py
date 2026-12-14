@@ -73,3 +73,12 @@ prices();sum();
 page('checkout-test','تجربة رحلة الشراء','Purchase journey test','محاكاة داخلية. أسعار تجريبية.','Internal simulation. Test prices.', ck + INTL_JS + CK_JS, ("order","اطلب / اشترك","Order"), "صفحة اختبار داخلية لرحلة الشراء.")
 _h = open(f'{OUT}/checkout-test.html', encoding='utf-8').read()
 open(f'{OUT}/checkout-test.html', 'w', encoding='utf-8').write(_h.replace('</head>', '<meta name="robots" content="noindex,nofollow"><style>a.wa,#bot,#fab{display:none!important}</style></head>', 1))
+
+# 14/12: المحاكاة للمالك وحده. النسخة الكاملة تُبنى في _source/owner/ (لا تُنشر)، ومكانها العام إشعار فقط.
+import os as _os
+_full = open(f'{OUT}/checkout-test.html', encoding='utf-8').read()
+_od = _os.path.join(_os.path.dirname(_os.path.abspath(OUT)), 'owner'); _os.makedirs(_od, exist_ok=True)
+open(_os.path.join(_od, 'checkout-test.html'), 'w', encoding='utf-8').write(_full)
+page('checkout-test','تجربة رحلة الشراء','Purchase journey test','غير متاحة للعموم.','Not open to the public.', '<section class="tint"><div class="w">' + note("البيع الإلكتروني لم يُفتح بعد. لتسجيل رغبتك استخدم صفحة «اطلب / اشترك».","Online sales are not open yet. To register your interest use the Order page.") + '</div></section>', ("order","اطلب / اشترك","Order"), "البيع الإلكتروني لم يُفتح بعد.")
+_h = open(f'{OUT}/checkout-test.html', encoding='utf-8').read()
+open(f'{OUT}/checkout-test.html', 'w', encoding='utf-8').write(_h.replace('</head>', '<meta name="robots" content="noindex,nofollow"></head>', 1))
