@@ -278,7 +278,11 @@ for old,new in (("var t='مرحبًا مُحكَم، أنا '+g('n')+' من '+g(
     assert old in js, old[:30]; js=js.replace(old,new)
 open(f'{OUT}/app.js','w',encoding='utf-8').write(js)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'selfserve.py'),encoding='utf-8').read())
-exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'checkout.py'),encoding='utf-8').read())
+_priv = os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','private','checkout.py')  # خارج المستودع العام
+if os.path.exists(_priv): exec(open(_priv,encoding='utf-8').read())
+page('checkout-test','البيع الإلكتروني','Online sales','لم يُفتح بعد.','Not open yet.', '<section class="tint"><div class="w">' + note("البيع الإلكتروني لم يُفتح بعد. لتسجيل رغبتك استخدم صفحة «اطلب / اشترك».","Online sales are not open yet. To register your interest use the Order page.") + '</div></section>', ("order","اطلب / اشترك","Order"), "البيع الإلكتروني لم يُفتح بعد.")
+_h = open(f'{OUT}/checkout-test.html', encoding='utf-8').read()
+open(f'{OUT}/checkout-test.html', 'w', encoding='utf-8').write(_h.replace('</head>', '<meta name="robots" content="noindex,nofollow"></head>', 1))
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'official.py'),encoding='utf-8').read())
 open(f'{OUT}/robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n')
 open(f'{OUT}/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{BASE}{os.path.basename(f)}</loc></url>' for f in sorted(glob.glob(f'{OUT}/*.html')) if os.path.basename(f) not in ('404.html','pay-test.html','checkout-test.html'))+'</urlset>')

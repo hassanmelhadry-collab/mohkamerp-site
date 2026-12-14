@@ -133,20 +133,6 @@ function jump(){var d=location.hash&&document.getElementById(location.hash.slice
 addEventListener('hashchange',jump);jump();})();</script>""")
 page('help','مركز المساعدة','Help centre','إجابات سريعة قبل أن تحتاج الدعم.','Quick answers before you need support.', hb, ("order","اطلب / اشترك","Order"), "مركز مساعدة مُحكَم: الدخول، خطوات ACC وHR الأولى، البيانات والدعم.")
 
-# ----- تجربة الدفع: بيئة Paddle التجريبية فقط (غير مربوطة بالقائمة، noindex) -----
-pb = ('<section class="tint"><div class="w"><div class="note">' + bi("صفحة اختبار داخلية. تعمل مع بيئة Paddle التجريبية فقط، ولا يُحصَّل أي مال. لا تُدخل بيانات بطاقة حقيقية.","Internal test page. Works with the Paddle sandbox only; no money is charged. Do not enter a real card.") + '</div>'
- + '<form class="form order" id="payForm">' + field("p-token","رمز العميل التجريبي (يبدأ بـ test_)","Sandbox client-side token (starts with test_)",'<input id="p-token" dir="ltr" autocomplete="off">')
- + field("p-price","معرّف سعر تجريبي (يبدأ بـ pri_)","Sandbox price ID (starts with pri_)",'<input id="p-price" dir="ltr" autocomplete="off">')
- + f'<button class="btn t" type="submit">{bi("افتح الدفع التجريبي","Open test checkout")}</button><div id="payMsg" class="msg" role="status"></div></form></div></section>'
- + """<script>(function(){var f=document.getElementById('payForm'),m=document.getElementById('payMsg'),ready=false;
-f.addEventListener('submit',function(e){e.preventDefault();var t=document.getElementById('p-token').value.trim(),p=document.getElementById('p-price').value.trim();
-if(t.indexOf('test_')!==0||p.indexOf('pri_')!==0){m.className='msg err';m.textContent='test_ / pri_';return}
-function go(){if(!ready){Paddle.Environment.set('sandbox');Paddle.Initialize({token:t});ready=true}Paddle.Checkout.open({items:[{priceId:p,quantity:1}]})}
-if(window.Paddle)return go();var s=document.createElement('script');s.src='https://cdn.paddle.com/paddle/v2/paddle.js';s.onload=go;s.onerror=function(){m.className='msg err';m.textContent='paddle.js'};document.head.appendChild(s)});})();</script>""")
-page('pay-test','تجربة الدفع','Payment test','وضع تجريبي فقط.','Test mode only.', pb, ("order","اطلب / اشترك","Order"), "صفحة اختبار داخلية لبيئة الدفع التجريبية.")
-_h = open(f'{OUT}/pay-test.html', encoding='utf-8').read()
-open(f'{OUT}/pay-test.html', 'w', encoding='utf-8').write(_h.replace('</head>', '<meta name="robots" content="noindex"></head>', 1))
-
 # ----- شكوى أو بلاغ: تُسجَّل في قاعدة ACC (site_complaint_submit)، والبريد بديل عند التعذّر -----
 C_URL = API_URL.replace('site_request_submit', 'site_complaint_submit')
 def sel(idn, opts):
