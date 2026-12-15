@@ -134,7 +134,8 @@ addEventListener('hashchange',jump);jump();})();</script>""")
 def vid(n, a, e):
     one = lambda l, t: f'<span class="{l}"><video controls preload="none" playsinline poster="{n}-{l}.jpg" aria-label="{t}" style="width:100%;border-radius:12px"><source src="{n}-{l}.mp4" type="video/mp4"></video></span>'
     return f'<div class="card"><h3>{bi(a,e)}</h3>{one("ar",a)}{one("en",e)}</div>'
-hb = sec('فيديوهات قصيرة','Short videos', grid([vid('intro','تعريف بمُحكَم','Introducing Mohkam'), vid('order','كيف تطلب عرضًا تجريبيًا','How to request a demo')]), ('من دون صوت، ولقطات البرنامج ببيانات تجريبية.','No sound. Product screenshots use sample data.')) + hb
+hb = sec('فيديوهات قصيرة: تعريف وتدريب وحل مشكلات','Short videos: intro, training and fixes', grid([vid('intro','تعريف بمُحكَم','Introducing Mohkam'), vid('order','كيف تطلب عرضًا تجريبيًا','How to request a demo'),
+ vid('h-signin','لا أستطيع الدخول','I cannot sign in'), vid('h-invoice','لماذا لا تصدر الفاتورة؟','Why can the invoice not be issued?'), vid('h-payroll','كيف أصدر مسير الرواتب؟','How do I run payroll?')]), ('من دون صوت، ولقطات البرنامج ببيانات تجريبية.','No sound. Product screenshots use sample data.')) + hb
 page('help','مركز المساعدة','Help centre','إجابات سريعة قبل أن تحتاج الدعم.','Quick answers before you need support.', hb, ("order","اطلب / اشترك","Order"), "مركز مساعدة مُحكَم: الدخول، خطوات ACC وHR الأولى، البيانات والدعم.")
 
 # ----- شكوى أو بلاغ: تُسجَّل في قاعدة ACC (site_complaint_submit)، والبريد بديل عند التعذّر -----
