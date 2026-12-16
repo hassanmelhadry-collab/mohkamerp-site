@@ -122,9 +122,15 @@ HELP = [
 ]
 QUICK = [("order.html?kind=demo","طلب ديمو","Request a demo"),("order.html?kind=subscribe","طلب اشتراك","Request a subscription"),("#h-signin","لا أستطيع الدخول","I cannot sign in"),("#h-password","نسيت كلمة المرور","Forgot password"),("#h-price","الأسعار والدفع","Prices and payment"),("#h-backup","نسخة من بياناتي","Copy of my data"),("#h-delete","حذف بياناتي","Delete my data"),("complaint.html","تقديم شكوى","Submit a complaint")]
 HIDS = {"I cannot sign in":"h-signin","I forgot my password":"h-password","What is the price and how do I pay?":"h-price","How do I take a copy of my data?":"h-backup","How do I delete the data I sent from the website?":"h-delete"}
+# فيديو الحل داخل سؤاله، ولا يُحمَّل إلا عند التشغيل (مصدره tools/videos.py)
+QV = {"I forgot my password":"h-password","How do I install it on my phone?":"h-phone","How do I change the language?":"h-lang","How do I correct a posted entry?":"h-correct","How do I add many employees at once?":"h-import","Why was a leave request rejected automatically?":"h-leave","I cannot see a module":"h-module","How do I take a copy of my data?":"h-backup","The page is slow or not working":"h-slow","How do I complain or report a problem?":"h-complaint","How do I delete the data I sent from the website?":"h-delete","Where do I start?":"h-first","What are the month-end steps?":"h-close"}
+def qvid(qa, qe):
+    n = QV.get(qe)
+    if not n: return ''
+    return ''.join(f'<span class="{l}"><video controls preload="none" playsinline poster="{n}-{l}.jpg" aria-label="{t}" style="width:100%;max-width:640px;border-radius:12px"><source src="{n}-{l}.mp4" type="video/mp4"></video></span>' for l, t in (("ar", qa), ("en", qe)))
 hb = ('<section class="tint"><div class="w"><h2>' + bi("ماذا تريد أن تفعل؟","What do you want to do?") + '</h2><div class="quick">' + ''.join(f'<a class="btn t" href="{u}">{bi(a,e)}</a>' for u,a,e in QUICK) + '</div><label for="hq" class="hql">' + bi("ابحث في المساعدة","Search help") + '</label><input id="hq" class="hq" type="search" autocomplete="off">'
  + '<p id="hnone" class="note" hidden>' + bi('لا توجد نتيجة. راسلنا على support@mohkamerp.com.','No result. Write to support@mohkamerp.com.') + '</p>'
- + ''.join(f'<div class="hcat"><h2>{bi(a,e)}</h2>' + ''.join((f'<details class="qa" id="{HIDS[qe]}">' if qe in HIDS else '<details class="qa">') + f'<summary>{bi(qa,qe)}</summary><p>{bi(aa,ae)}</p></details>' for qa,qe,aa,ae in items) + '</div>' for a,e,items in HELP)
+ + ''.join(f'<div class="hcat"><h2>{bi(a,e)}</h2>' + ''.join((f'<details class="qa" id="{HIDS[qe]}">' if qe in HIDS else '<details class="qa">') + f'<summary>{bi(qa,qe)}</summary><p>{bi(aa,ae)}</p>{qvid(qa,qe)}</details>' for qa,qe,aa,ae in items) + '</div>' for a,e,items in HELP)
  + '</div></section>'
  + """<script>(function(){var i=document.getElementById('hq'),n=document.getElementById('hnone');
 function norm(s){return s.toLowerCase().replace(/[\\u064B-\\u0652]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')}
@@ -135,7 +141,8 @@ def vid(n, a, e):
     one = lambda l, t: f'<span class="{l}"><video controls preload="none" playsinline poster="{n}-{l}.jpg" aria-label="{t}" style="width:100%;border-radius:12px"><source src="{n}-{l}.mp4" type="video/mp4"></video></span>'
     return f'<div class="card"><h3>{bi(a,e)}</h3>{one("ar",a)}{one("en",e)}</div>'
 hb = sec('فيديوهات قصيرة: تعريف وتدريب وحل مشكلات','Short videos: intro, training and fixes', grid([vid('intro','تعريف بمُحكَم','Introducing Mohkam'), vid('order','كيف تطلب عرضًا تجريبيًا','How to request a demo'),
- vid('h-signin','لا أستطيع الدخول','I cannot sign in'), vid('h-invoice','لماذا لا تصدر الفاتورة؟','Why can the invoice not be issued?'), vid('h-payroll','كيف أصدر مسير الرواتب؟','How do I run payroll?')]), ('من دون صوت، ولقطات البرنامج ببيانات تجريبية.','No sound. Product screenshots use sample data.')) + hb
+ vid('h-signin','لا أستطيع الدخول','I cannot sign in'), vid('h-invoice','لماذا لا تصدر الفاتورة؟','Why can the invoice not be issued?'), vid('h-payroll','كيف أصدر مسير الرواتب؟','How do I run payroll?'),
+ vid('h-first','تدريب: خطواتك الأولى في ACC','Training: first steps in ACC'), vid('h-close','تدريب: الإقفال الشهري','Training: month-end close')]), ('من دون صوت، ولقطات البرنامج ببيانات تجريبية. وفيديو كل حل داخل سؤاله أدناه.','No sound. Product screenshots use sample data. Each fix has its video inside its question below.')) + hb
 page('help','مركز المساعدة','Help centre','إجابات سريعة قبل أن تحتاج الدعم.','Quick answers before you need support.', hb, ("order","اطلب / اشترك","Order"), "مركز مساعدة مُحكَم: الدخول، خطوات ACC وHR الأولى، البيانات والدعم.")
 
 # ----- شكوى أو بلاغ: تُسجَّل في قاعدة ACC (site_complaint_submit)، والبريد بديل عند التعذّر -----
