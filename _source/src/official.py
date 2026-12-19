@@ -74,6 +74,7 @@ for f in glob.glob(f'{OUT}/*.html'):
                 return tag[:-1].rstrip('/')+f' width="{w}" height="{hh}">'
             h=re.sub(r'<img [^>]*>',_dim,h)
         except Exception as ex: print('img dims skipped',ex)
+    if 'name="referrer"' not in h: h=h.replace('</head>','<meta name="referrer" content="strict-origin-when-cross-origin"></head>',1)
     add=[]
     if slug in ('faq','security','resources','contact_') : add.append(SUP)
     if slug=='security': add.append(SEC)
