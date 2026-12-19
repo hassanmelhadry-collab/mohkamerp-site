@@ -46,7 +46,34 @@ for f in glob.glob(f'{OUT}/*.html'):
     if slug=='plans': h=re.sub(r'(<h3><span class="ar">(أساسي|متقدم|بريميوم|ألترا)</span><span class="en">(Basic|Advanced|Premium|Ultra)</span></h3>.*?</p>)',lambda m:m[1]+f'<p><a class="btn t" style="margin:0" href="order.html?kind=subscribe&plan={m[3].lower()}">'+bi('اطلب هذه الباقة','Request this plan')+'</a></p>',h,flags=re.S)
     if slug in ('faq','resources'): h=h.replace(NX,'<section><div class="w"><p><a class="btn t" href="help.html">'+bi('مركز المساعدة','Help centre')+'</a></p></div></section>'+NX,1)
     if slug=='404': h=h.replace('</head>','<meta name="robots" content="noindex"></head>',1)
-    if slug=='index': h=h.replace('</head>','<script type="application/ld+json">'+json.dumps(ORG,ensure_ascii=False)+'</script></head>',1)
+    if slug=='index' and 'application/ld+json' not in h: h=h.replace('</head>','<script type="application/ld+json">'+json.dumps(ORG,ensure_ascii=False)+'</script></head>',1)
+    # بيانات منظمة (JSON-LD): FAQPage من أسئلة الصفحة نفسها، وSoftwareApplication بلا سعر ولا تقييم
+    ld=[]
+    if slug=='faq':
+        qa=[]
+        for m in re.finditer(r'<details><summary><span class="ar">(.*?)</span>.*?</summary><p><span class="ar">(.*?)</span>',h,flags=re.S):
+            q=re.sub(r'<[^>]+>','',m[1]).strip(); a=re.sub(r'<[^>]+>','',m[2]).strip()
+            if q and a: qa.append({"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}})
+        if qa: ld.append({"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ar","mainEntity":qa})
+    APPS={"acc":("مُحكَم ACC","Mohkam ACC","نظام سحابي للمحاسبة."),"hr":("مُحكَم HR","Mohkam HR","نظام سحابي للموارد البشرية والرواتب.")}
+    keys={"acc":["acc"],"hr":["hr"],"products":["acc","hr"]}.get(slug,[])
+    for k in keys:
+        a,e,d=APPS[k]
+        ld.append({"@context":"https://schema.org","@type":"SoftwareApplication","name":a,"alternateName":e,"applicationCategory":"BusinessApplication","operatingSystem":"Web","description":d,"url":BASE+k+".html","inLanguage":["ar","en"],"publisher":{"@type":"Organization","name":"مُحكَم","url":BASE}})
+    if ld: h=h.replace('</head>',''.join('<script type="application/ld+json">'+json.dumps(x,ensure_ascii=False)+'</script>' for x in ld)+'</head>',1)
+    # أبعاد الصور (يمنع قفز التخطيط)
+    if slug=='index':
+        try:
+            from PIL import Image
+            def _dim(m):
+                tag=m[0]
+                if 'width=' in tag: return tag
+                src=re.search(r'src="([^"]+\.jpg)"',tag)
+                if not src: return tag
+                w,hh=Image.open(f'{OUT}/'+src[1]).size
+                return tag[:-1].rstrip('/')+f' width="{w}" height="{hh}">'
+            h=re.sub(r'<img [^>]*>',_dim,h)
+        except Exception as ex: print('img dims skipped',ex)
     add=[]
     if slug in ('faq','security','resources','contact_') : add.append(SUP)
     if slug=='security': add.append(SEC)
