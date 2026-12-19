@@ -62,7 +62,7 @@ for f in glob.glob(f'{OUT}/*.html'):
         ld.append({"@context":"https://schema.org","@type":"SoftwareApplication","name":a,"alternateName":e,"applicationCategory":"BusinessApplication","operatingSystem":"Web","description":d,"url":BASE+k+".html","inLanguage":["ar","en"],"publisher":{"@type":"Organization","name":"مُحكَم","url":BASE}})
     if ld: h=h.replace('</head>',''.join('<script type="application/ld+json">'+json.dumps(x,ensure_ascii=False)+'</script>' for x in ld)+'</head>',1)
     # أبعاد الصور (يمنع قفز التخطيط)
-    if slug=='index':
+    if '<img ' in h:
         try:
             from PIL import Image
             def _dim(m):
