@@ -111,7 +111,7 @@ for p in 'products about roadmap security plans faq contact'.split():
 def article(slug,ta,te,ia,ie,secs,desc):
     body=''.join(sec(a,e,f'<div class="card" style="border-top-color:var(--a)"><p>{bi(pa,pe)}</p></div>',cls="tint" if i%2==0 else "alt") for i,(a,e,pa,pe) in enumerate(secs))
     body+='<section><div class="w">'+note("هذه مادة تعريفية عامة وليست استشارة قانونية أو محاسبية. تحقق دائمًا من الأنظمة من مصادرها الرسمية.","This is general educational material, not legal or accounting advice. Always verify rules with official sources.")+'</div></section>'
-    page(slug,ta,te,ia,ie,body,("resources","المزيد من الموارد","More resources"),desc)
+    page(slug,ta,te,ia,ie,body,("resources","المزيد من الموارد","More resources"),ia)
 ARTS=[
 ("art-choose-accounting","كيف تختار برنامج محاسبة لمنشأتك؟","How to choose accounting software for your business","ست أسئلة تختصر عليك أسابيع من التجريب.","Six questions that save you weeks of trials.",[
 ("1) ما حجم العمليات اليومية؟","1) How many transactions a day?","ابدأ بعدد القيود والفواتير والمستخدمين المتوقعين خلال سنتين، لا اليوم فقط. برنامج يناسب منشأة صغيرة قد يضيق بمجموعة شركات، والعكس يعني تعقيدًا لا تحتاجه.","Start with the journals, invoices and users you expect over two years, not just today. A tool that fits a small business may choke a group of companies; the reverse means complexity you do not need."),
@@ -325,3 +325,32 @@ var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isInters
 v.forEach(function(e){o.observe(e)})})();
 ''')
 open(f'{OUT}/style.css', 'a', encoding='utf-8').write('\n.lang{position:relative;z-index:2}.lang::before{content:"";position:absolute;inset:-8px -4px}\n')
+
+# محركات البحث: اسم المنتج في عناوين صفحات الوحدات (يمنع التكرار)، ولاحقة قصيرة للعناوين الأطول من 60 حرفًا
+for _f in glob.glob(f'{OUT}/*.html'):
+    _m = re.match(r'(acc|hr)-', os.path.basename(_f))
+    _h = open(_f, encoding='utf-8').read()
+    _t = re.search(r'<title data-ar-title="([^"]*)" data-en-title="([^"]*)">[^<]*</title>', _h)
+    if not _t: continue
+    new = []
+    for v, brand in ((_t[1], 'مُحكَم'), (_t[2], 'Mohkam')):
+        name, sep, tail = v.partition(' | ')
+        if _m: name += ' — ' + _m[1].upper()
+        full = name + sep + tail
+        new.append(name + ' | ' + brand if sep and len(full) > 60 else full)
+    _h = _h.replace(_t[0], f'<title data-ar-title="{new[0]}" data-en-title="{new[1]}">{new[0]}</title>')
+    _h = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: m[1] + new[0], _h, count=1)
+    open(_f, 'w', encoding='utf-8').write(_h)
+
+# خريطة الموقع: lastmod = تاريخ آخر commit للصفحة إن لم تتغير، وإلا تاريخ البناء
+import subprocess, datetime
+_root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+def _git(*a): return subprocess.run(['git', '-C', _root, *a], capture_output=True).stdout
+def _lastmod(m):
+    name = m[1] or 'index.html'
+    new = open(f'{OUT}/{name}', 'rb').read()
+    day = _git('log', '-1', '--format=%cs', '--', name).decode().strip() if _git('show', f'HEAD:{name}') == new else ''
+    return f'{m[0][:-len("</loc>")]}</loc><lastmod>{day or datetime.date.today().isoformat()}</lastmod>'
+_sm = open(f'{OUT}/sitemap.xml', encoding='utf-8').read()
+_sm = re.sub(r'<loc>' + re.escape(BASE) + r'([^<]*)</loc>', _lastmod, _sm)
+open(f'{OUT}/sitemap.xml', 'w', encoding='utf-8').write(_sm)
