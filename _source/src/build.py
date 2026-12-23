@@ -296,3 +296,33 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'official.py')
 open(f'{OUT}/robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n')
 open(f'{OUT}/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{BASE}{os.path.basename(f)}</loc></url>' for f in sorted(glob.glob(f'{OUT}/*.html')) if os.path.basename(f) not in ('404.html','pay-test.html','checkout-test.html'))+'</urlset>')
 print(len(glob.glob(f'{OUT}/*.html')),'pages')
+
+# ترتيب العناوين لقارئات الشاشة: aria-level فقط، بلا تغيير في الوسوم أو الشكل
+def _levels(h):
+    parts = re.split(r'(<script\b.*?</script>|<style\b.*?</style>)', h, flags=re.S)
+    prev = [0]
+    def one(m):
+        raw = int(m.group(1))
+        lv = min(raw, prev[0] + 1) if prev[0] else raw
+        prev[0] = lv
+        return m.group(0) if lv == raw else f'<h{raw} aria-level="{lv}"{m.group(2)}>'
+    for i in range(0, len(parts), 2):
+        parts[i] = re.sub(r'<h([1-6])(?![\w-])([^>]*)>', one, parts[i])
+    return ''.join(parts)
+for _f in glob.glob(f'{OUT}/*.html'):
+    _h = open(_f, encoding='utf-8').read()
+    open(_f, 'w', encoding='utf-8').write(_levels(_h))
+
+# الجوال: تحميل صور أغلفة الفيديو عند ظهورها فقط (يشمل نسخة اللغة المخفية)، وتوسيع مساحة لمس زر اللغة دون تغيير شكله
+for _f in glob.glob(f'{OUT}/*.html'):
+    _h = open(_f, encoding='utf-8').read()
+    if ' poster="' in _h:
+        open(_f, 'w', encoding='utf-8').write(re.sub(r'(<video\b[^>]*?) poster="', r'\1 data-poster="', _h))
+open(f'{OUT}/app.js', 'a', encoding='utf-8').write('''
+;(function(){var v=document.querySelectorAll('video[data-poster]');
+function set(e){e.setAttribute('poster',e.getAttribute('data-poster'))}
+if(!('IntersectionObserver' in window)){v.forEach(set);return}
+var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){set(x.target);o.unobserve(x.target)}})},{rootMargin:'300px'});
+v.forEach(function(e){o.observe(e)})})();
+''')
+open(f'{OUT}/style.css', 'a', encoding='utf-8').write('\n.lang{position:relative;z-index:2}.lang::before{content:"";position:absolute;inset:-8px -4px}\n')
