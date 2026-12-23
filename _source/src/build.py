@@ -32,7 +32,6 @@ def chrome(h, slug):
     h = re.sub(r'<nav[^>]*>.*?</nav>', lambda m: f'<nav aria-label="Main">{nav_html(slug)}</nav>', h, count=1, flags=re.S)
     h = re.sub(r'(<h4><span class="ar">الموقع</span><span class="en">Site</span></h4>).*?(</div>)', lambda m: m[1]+FOOT+m[2], h, count=1, flags=re.S)
     h = h.replace('<button>➤</button>', '<button aria-label="Send">➤</button>').replace('placeholder="...">', 'placeholder="..." aria-label="Message">')
-    h = h.replace("الشروط والخصوصية قيد المراجعة القانونية.", "الشروط والخصوصية: مسودة قيد المراجعة القانونية.").replace("Terms & privacy are under legal review.", "Terms & privacy: draft, under legal review.")
     return h
 def write(slug, h):
     url = BASE + ('' if slug=='index' else slug+'.html')
@@ -73,7 +72,7 @@ def note(a,e): return f'<div class="note">{bi(a,e)}</div>'
 
 def page(slug,ta,te,sa,se,body,nxt,desc):
     h=SHELL
-    tar=f'{ta} | مُحكَم - إدارة سهلة.. وقرار محكم'; ten=f'{te} | Mohkam - Easy Management, Precise Decision'
+    tar=f'{ta} | مُحكَم - إدارة سهلة.. وقرار محكم'; ten=f'{te} | Mohkam - Easy management. Sound decisions.'
     h=re.sub(r'<title.*?</title>',lambda m:f'<title data-ar-title="{tar}" data-en-title="{ten}">{tar}</title>',h,count=1,flags=re.S)
     h=re.sub(r'(<meta name="description" content=")[^"]*',lambda m:m[1]+desc+' مُحكَم Mohkam - إدارة سهلة.. وقرار محكم.',h,count=1)
     h=re.sub(r'(<meta property="og:title" content=")[^"]*',lambda m:m[1]+tar,h,count=1)
@@ -97,7 +96,7 @@ FIX = {
           ("بعد اجتياز بوابة الإصدار فقط.","هدفنا ألا يصدر شيء قبل اجتياز بوابة الإصدار."),("Only after the release gate passes.","We aim to release only after the release gate passes."),
           ("فحوص آلية ومقارنة بصرية بين المنتجين.","فحوص آلية، ونعمل على المقارنة البصرية بين المنتجين."),("Automated tests and cross-product visual comparison.","Automated tests; cross-product visual comparison is in progress.")],
  'security':[("ويُختبر ذلك آليًا.","وتشمل ذلك فحوص آلية."),("and this is tested automatically.","and automated tests cover this."),
-             ("للاتفاقيات والخصوصية، وصياغتها قيد المراجعة القانونية.","قبول العميل للاتفاقية في ACC؛ صياغتها قيد المراجعة القانونية، وفي HR لم يُضف بعد."),("For agreements and privacy; wording is under legal review.","Customer acceptance of the agreement in ACC; wording is under legal review. Not yet in HR."),
+             ("للاتفاقيات والخصوصية، وصياغتها مسودة.","قبول العميل للاتفاقية في ACC؛ صياغتها مسودة، وفي HR لم يُضف بعد."),("For agreements and privacy; wording is a draft.","Customer acceptance of the agreement in ACC; wording is a draft. Not yet in HR."),
              ("قبول إلكتروني موثّق","قبول إلكتروني للاتفاقية"),("Documented e-acceptance","E-acceptance of the agreement")],
 }
 def fix(slug,h):

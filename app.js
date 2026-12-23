@@ -44,3 +44,9 @@ function run(){var l=d.getAttribute('lang')==='en'?'en':'ar';
 new MutationObserver(run).observe(d,{attributes:true,attributeFilter:['lang']});
 document.addEventListener('DOMContentLoaded',run);run();
 })();
+
+;(function(){var v=document.querySelectorAll('video[data-poster]');
+function set(e){e.setAttribute('poster',e.getAttribute('data-poster'))}
+if(!('IntersectionObserver' in window)){v.forEach(set);return}
+var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){set(x.target);o.unobserve(x.target)}})},{rootMargin:'300px'});
+v.forEach(function(e){o.observe(e)})})();
